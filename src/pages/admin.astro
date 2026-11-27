@@ -281,7 +281,7 @@ const registry = loadStaticRegistry();
 
     async function verifyAndLoad(secret: string) {
       adminSecret = secret;
-      const res = await apiFetch('/api/admin/session', { method: 'POST' });
+      const res = await apiFetch('/api/admin/session', { method: 'POST', body: '{}' });
       const data = await res.json();
       if (!res.ok || !data.authenticated) {
         authFeedback.textContent = data.error || 'Authentication failed.';
@@ -525,7 +525,7 @@ const registry = loadStaticRegistry();
       btn.disabled = true;
       showStatus('Triggering manual GitHub fork-lineage sync...', 'info');
       try {
-        const res = await apiFetch('/api/admin/refresh', { method: 'POST' });
+        const res = await apiFetch('/api/admin/refresh', { method: 'POST', body: '{}' });
         const data = await res.json();
         if (res.ok) {
           showStatus(data.message || 'Sync triggered successfully.', 'success');
