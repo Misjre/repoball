@@ -17,6 +17,8 @@ export type BuildStatus = 'active' | 'experimental' | 'archived' | 'broken';
 
 export type CommunityVerdict = 'recommended' | 'mixed' | 'caution' | 'unverified';
 
+export type TrustRating = 'high' | 'moderate' | 'low' | 'caution';
+
 export interface RepoEntry {
   /** GitHub "owner/repo" slug (canonical unique key, lowercase normalized when matching) */
   slug: string;
@@ -46,6 +48,10 @@ export interface RepoEntry {
   communityVerdict?: CommunityVerdict;
   communityNotes?: string;
   mentionCount?: number;
+  /** True when corroborated by the vetted/higher-trust community channel */
+  trustedSource?: boolean;
+  /** Community-feedback trust rating */
+  trustRating?: TrustRating;
   /** Immediate upstream parent slug ("owner/repo") if this repo is a fork; null if original root */
   forkedFrom: string | null;
   /** Optional full resolved ancestry from top-most root to immediate parent (auto-populated by sync script) */
@@ -152,4 +158,11 @@ export const STATUS_LABELS: Record<BuildStatus, string> = {
   experimental: 'Experimental',
   archived: 'Archived',
   broken: 'Broken',
+};
+
+export const TRUST_LABELS: Record<TrustRating, string> = {
+  high: 'High Trust',
+  moderate: 'Moderate Trust',
+  low: 'Unverified',
+  caution: 'Caution',
 };

@@ -8,11 +8,13 @@ import {
   CATEGORY_SHORT_LABELS,
   GPU_LABELS,
   STATUS_LABELS,
+  TRUST_LABELS,
   VRAM_LABELS,
   VRAM_SHORT_LABELS,
   type CommunityVerdict,
   type RepoCategory,
   type ResolvedRepoNode,
+  type TrustRating,
 } from '../lib/types';
 
 const VERDICT_LABELS: Record<CommunityVerdict, string> = {
@@ -21,6 +23,23 @@ const VERDICT_LABELS: Record<CommunityVerdict, string> = {
   caution: 'Community Caution',
   unverified: 'Unverified',
 };
+
+const TRUST_RANK: Record<TrustRating, number> = {
+  high: 4,
+  moderate: 3,
+  low: 2,
+  caution: 1,
+};
+
+function resolveTrust(node: ResolvedRepoNode): TrustRating {
+  if (node.repo.trustRating) return node.repo.trustRating;
+  if (node.repo.communityVerdict === 'caution') return 'caution';
+  if (node.repo.trustedSource) return 'high';
+  if (node.repo.communityVerdict === 'recommended' || node.repo.communityVerdict === 'mixed') {
+    return 'moderate';
+  }
+  return 'low';
+}
 
 const registry = loadStaticRegistry();
 const { families, allNodes } = buildForkFamilies(registry.repos);
@@ -145,7 +164,6 @@ function formatForkPathShort(ancestors: string[]): string {
           <span id="sync-age-label">Synced {syncAge}</span>
           <span class="sync-cadence-text">· {registry.meta.syncCadenceMinutes}m</span>
         </div>
-        <a href="/admin" class="btn">Admin</a>
       </div>
     </div>
   </header>
@@ -261,6 +279,27 @@ function formatForkPathShort(ancestors: string[]): string {
         </div>
       </section>
 
+      <section class="facet-group" aria-labelledby="facet-trust-title">
+        <h2 id="facet-trust-title" class="facet-title">Trust Rating</h2>
+        <div class="facet-list">
+          {(['high', 'moderate', 'low', 'caution'] as const).map((tr) => (
+            <button
+              type="button"
+              class="facet-check-row"
+              data-filter-trust={tr}
+              aria-pressed="false"
+            >
+              <span class="facet-check-left">
+                <span class="facet-box" aria-hidden="true">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                </span>
+                <span>{TRUST_LABELS[tr]}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section class="facet-group" aria-labelledby="facet-status-title">
         <h2 id="facet-status-title" class="facet-title">Build Status</h2>
         <div class="facet-list">
@@ -314,6 +353,7 @@ function formatForkPathShort(ancestors: string[]): string {
           <label for="sort-select" class="sr-only">Sort fork families</label>
           <select id="sort-select" class="sort-select">
             <option value="mentions">Sort: Most Discussed</option>
+            <option value="trust">Sort: Highest Trust</option>
             <option value="stars">Sort: Most Stars</option>
             <option value="updated">Sort: Recently Updated</option>
             <option value="forks">Sort: Most Forks</option>
@@ -322,14 +362,14 @@ function formatForkPathShort(ancestors: string[]): string {
         </div>
       </div>
 
-      {registry.meta.demoMode && (
-        <div class="demo-banner" role="note">
-          <span>
-            <strong>Demo Registry:</strong> Synthetic GTA VI entries showing multi-level fork trees (L0 → L3) &amp; GPU/VRAM filters.
-          </span>
-          <a href="/admin#import" class="btn btn-sm">Import Real Repos</a>
-        </div>
-      )}
+      <div class="trust-notice" role="note">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; color: var(--link-blue);">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+        <span>
+          <strong>Trust ratings are based on community feedback</strong> (Discord test reports, vetted channels, and user caution flags) — not a formal security audit. Always verify source code and scan releases before running.
+        </span>
+      </div>
 
       <div id="families-list" class="families-list">
         {families.map((family) => {
@@ -345,12 +385,18 @@ function formatForkPathShort(ancestors: string[]): string {
           const totalFamilyMentions =
             (root.repo.mentionCount || 0) +
             branches.reduce((acc, b) => acc + (b.node.repo.mentionCount || 0), 0);
+          const rootTrust = resolveTrust(root);
+          const bestFamilyTrust = Math.max(
+            TRUST_RANK[rootTrust],
+            ...branches.map((b) => TRUST_RANK[resolveTrust(b.node)]),
+          );
 
           return (
             <article
               class="family-card"
               data-family-root={root.repo.slug.toLowerCase()}
               data-sort-mentions={totalFamilyMentions}
+              data-sort-trust={bestFamilyTrust}
               data-sort-stars={totalFamilyStars}
               data-sort-updated={latestFamilyPush}
               data-sort-forks={branches.length}
@@ -367,7 +413,8 @@ function formatForkPathShort(ancestors: string[]): string {
                 data-gpus={root.repo.gpuVendors.join(',')}
                 data-vrams={root.repo.vramTiers.join(',')}
                 data-status={root.repo.status}
-                data-search={`${root.repo.slug} ${root.repo.description} ${root.repo.gpuNote || ''} ${root.repo.buildNotes || ''} ${root.repo.communityNotes || ''} ${root.repo.graphicsApis.join(' ')}`.toLowerCase()}
+                data-trust={rootTrust}
+                data-search={`${root.repo.slug} ${root.repo.description} ${root.repo.gpuNote || ''} ${root.repo.buildNotes || ''} ${root.repo.communityNotes || ''} ${TRUST_LABELS[rootTrust]} ${root.repo.trustedSource ? 'vetted premium trusted' : ''} ${root.repo.graphicsApis.join(' ')}`.toLowerCase()}
               >
                 <div class="root-top-row">
                   <div class="repo-identity">
@@ -383,9 +430,12 @@ function formatForkPathShort(ancestors: string[]): string {
                     <span class="pill pill-category">
                       {CATEGORY_SHORT_LABELS[root.repo.category]}
                     </span>
-                    {root.repo.communityVerdict === 'caution' && (
-                      <span class="pill pill-status-broken">Caution</span>
-                    )}
+                    <span
+                      class={`pill pill-trust-${rootTrust}`}
+                      title="Trust rating based on community feedback (not a security audit)"
+                    >
+                      {TRUST_LABELS[rootTrust]}
+                    </span>
                     <span class="pill pill-context" data-context-badge hidden>
                       upstream context
                     </span>
@@ -516,6 +566,7 @@ function formatForkPathShort(ancestors: string[]): string {
                 <div class="fork-branches" role="list" aria-label={`Forks of ${root.repo.slug}`}>
                   {branches.map(({ node, ancestorHasMore, hasNextSibling }) => {
                     const vram = primaryVramBadge(node.repo.vramTiers, node.repo.vramMinGb);
+                    const nodeTrust = resolveTrust(node);
                     const drawerId = `drawer-${node.repo.slug.replace(/[^a-zA-Z0-9]/g, '-')}`;
                     const isArchived = node.repo.status === 'archived' || node.repo.status === 'broken';
 
@@ -532,7 +583,8 @@ function formatForkPathShort(ancestors: string[]): string {
                         data-gpus={node.repo.gpuVendors.join(',')}
                         data-vrams={node.repo.vramTiers.join(',')}
                         data-status={node.repo.status}
-                        data-search={`${node.repo.slug} ${node.ancestors.join(' ')} ${node.repo.description} ${node.repo.gpuNote || ''} ${node.repo.buildNotes || ''} ${node.repo.communityNotes || ''} ${node.repo.graphicsApis.join(' ')}`.toLowerCase()}
+                        data-trust={nodeTrust}
+                        data-search={`${node.repo.slug} ${node.ancestors.join(' ')} ${node.repo.description} ${node.repo.gpuNote || ''} ${node.repo.buildNotes || ''} ${node.repo.communityNotes || ''} ${TRUST_LABELS[nodeTrust]} ${node.repo.trustedSource ? 'vetted premium trusted' : ''} ${node.repo.graphicsApis.join(' ')}`.toLowerCase()}
                       >
                         <div class={`fork-row ${isArchived ? 'is-archived' : ''}`}>
                           <div class="fork-left">
@@ -562,6 +614,12 @@ function formatForkPathShort(ancestors: string[]): string {
                                   }
                                 >
                                   {node.depth === 1 ? 'L1 FORK' : `L${node.depth} NESTED`}
+                                </span>
+                                <span
+                                  class={`pill pill-trust-${nodeTrust}`}
+                                  title="Trust rating based on community feedback (not a security audit)"
+                                >
+                                  {TRUST_LABELS[nodeTrust]}
                                 </span>
                                 <span class="pill pill-context" data-context-badge hidden>
                                   parent context
@@ -602,10 +660,6 @@ function formatForkPathShort(ancestors: string[]): string {
                               <span class="pill pill-api">
                                 {node.repo.graphicsApis.map((a) => API_LABELS[a]).join('/')}
                               </span>
-                            )}
-
-                            {node.repo.communityVerdict === 'caution' && (
-                              <span class="pill pill-status-broken">Caution</span>
                             )}
 
                             <span class={`pill pill-status-${node.repo.status}`}>
@@ -726,7 +780,7 @@ function formatForkPathShort(ancestors: string[]): string {
       Repoball — GTA VI PC Recompilation, Translation &amp; Console Emulator Fork Registry.
     </span>
     <span>
-      Hosted statically on Vercel Edge CDN · 30m GitHub Actions fork-lineage sync · <a href="/admin">Admin Console</a>
+      100% Static CDN · 30m GitHub Actions fork-lineage sync · Trust ratings reflect community feedback only
     </span>
   </footer>
 
@@ -753,6 +807,7 @@ function formatForkPathShort(ancestors: string[]): string {
       gpus: new Set<string>(),
       vrams: new Set<string>(),
       lineage: 'all',
+      trusts: new Set<string>(),
       statuses: new Set<string>(['active', 'experimental', 'archived']),
       sort: 'mentions',
     };
@@ -824,12 +879,14 @@ function formatForkPathShort(ancestors: string[]): string {
       const gpus = (el.dataset.gpus || '').split(',').filter(Boolean);
       const vrams = (el.dataset.vrams || '').split(',').filter(Boolean);
       const status = el.dataset.status || 'active';
+      const trust = el.dataset.trust || 'low';
       const depth = Number(el.dataset.depth || '0');
       const searchHaystack = el.dataset.search || '';
 
       if (state.category !== 'all' && category !== state.category) return false;
       if (state.gpus.size > 0 && !gpus.some((g) => state.gpus.has(g))) return false;
       if (state.vrams.size > 0 && !vrams.some((v) => state.vrams.has(v))) return false;
+      if (state.trusts.size > 0 && !state.trusts.has(trust)) return false;
 
       if (state.lineage === 'roots' && depth !== 0) return false;
       if (state.lineage === 'forks' && depth === 0) return false;
@@ -872,6 +929,19 @@ function formatForkPathShort(ancestors: string[]): string {
         chips.push({
           label: vramNames[v] || v,
           onRemove: () => toggleVram(v),
+        });
+      }
+
+      const trustNames: Record<string, string> = {
+        high: 'High Trust',
+        moderate: 'Moderate Trust',
+        low: 'Unverified',
+        caution: 'Caution',
+      };
+      for (const tr of state.trusts) {
+        chips.push({
+          label: trustNames[tr] || tr,
+          onRemove: () => toggleTrust(tr),
         });
       }
 
@@ -927,6 +997,11 @@ function formatForkPathShort(ancestors: string[]): string {
           const diff = Number(b.dataset.sortMentions || 0) - Number(a.dataset.sortMentions || 0);
           if (diff !== 0) return diff;
           return Number(b.dataset.sortStars || 0) - Number(a.dataset.sortStars || 0);
+        }
+        if (state.sort === 'trust') {
+          const diff = Number(b.dataset.sortTrust || 0) - Number(a.dataset.sortTrust || 0);
+          if (diff !== 0) return diff;
+          return Number(b.dataset.sortMentions || 0) - Number(a.dataset.sortMentions || 0);
         }
         if (state.sort === 'updated') {
           return Number(b.dataset.sortUpdated || 0) - Number(a.dataset.sortUpdated || 0);
@@ -1045,6 +1120,15 @@ function formatForkPathShort(ancestors: string[]): string {
       applyFilters();
     }
 
+    function toggleTrust(tr: string) {
+      if (state.trusts.has(tr)) state.trusts.delete(tr);
+      else state.trusts.add(tr);
+      document.querySelectorAll<HTMLButtonElement>('[data-filter-trust]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(state.trusts.has(btn.dataset.filterTrust || '')));
+      });
+      applyFilters();
+    }
+
     function toggleStatus(st: string) {
       if (state.statuses.has(st)) state.statuses.delete(st);
       else state.statuses.add(st);
@@ -1060,6 +1144,7 @@ function formatForkPathShort(ancestors: string[]): string {
       state.category = 'all';
       state.gpus.clear();
       state.vrams.clear();
+      state.trusts.clear();
       state.lineage = 'all';
       state.statuses = new Set(['active', 'experimental', 'archived']);
 
@@ -1070,6 +1155,9 @@ function formatForkPathShort(ancestors: string[]): string {
         btn.setAttribute('aria-pressed', 'false');
       });
       document.querySelectorAll<HTMLButtonElement>('[data-vram]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', 'false');
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-filter-trust]').forEach((btn) => {
         btn.setAttribute('aria-pressed', 'false');
       });
       document.querySelectorAll<HTMLButtonElement>('[data-filter-lineage]').forEach((btn) => {
@@ -1097,6 +1185,10 @@ function formatForkPathShort(ancestors: string[]): string {
 
     document.querySelectorAll<HTMLButtonElement>('[data-filter-lineage]').forEach((btn) => {
       btn.addEventListener('click', () => setLineage(btn.dataset.filterLineage || 'all'));
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-filter-trust]').forEach((btn) => {
+      btn.addEventListener('click', () => toggleTrust(btn.dataset.filterTrust || ''));
     });
 
     document.querySelectorAll<HTMLButtonElement>('[data-filter-status]').forEach((btn) => {

@@ -51,6 +51,7 @@ export function normalizeRepoEntry(raw: Partial<RepoEntry>): RepoEntry | null {
   const validPlatforms = new Set(['windows', 'linux', 'macos']);
   const validStatuses = new Set(['active', 'experimental', 'archived', 'broken']);
   const validVerdicts = new Set(['recommended', 'mixed', 'caution', 'unverified']);
+  const validTrusts = new Set(['high', 'moderate', 'low', 'caution']);
 
   const category = validCategories.has(String(raw.category))
     ? (raw.category as RepoEntry['category'])
@@ -102,6 +103,10 @@ export function normalizeRepoEntry(raw: Partial<RepoEntry>): RepoEntry | null {
       typeof raw.mentionCount === 'number' && Number.isFinite(raw.mentionCount)
         ? raw.mentionCount
         : undefined,
+    trustedSource: Boolean(raw.trustedSource) || undefined,
+    trustRating: validTrusts.has(String(raw.trustRating))
+      ? (raw.trustRating as RepoEntry['trustRating'])
+      : undefined,
     forkedFrom,
     ancestryChain: Array.isArray(raw.ancestryChain)
       ? raw.ancestryChain

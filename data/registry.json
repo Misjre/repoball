@@ -1,21 +1,21 @@
 {
   "meta": {
     "demoMode": false,
-    "lastSyncedAt": "2026-11-27T17:26:08.803Z",
+    "lastSyncedAt": "2026-11-27T17:36:02.791Z",
     "syncCadenceMinutes": 30,
     "schemaVersion": 1,
-    "sourceNote": "Curated from NVIDIA & AMD GTA VI Discord logs and synced against live GitHub fork graphs."
+    "sourceNote": "Curated from vetted + NVIDIA & AMD GTA VI Discord logs and synced live against GitHub fork graphs."
   },
   "repos": [
     {
       "slug": "trustno1-coder/VIctory-NVIDIA",
       "url": "https://github.com/trustno1-coder/VIctory-NVIDIA",
       "category": "translation",
-      "description": "An NVIDIA-focused build of the VIctory Xbox Series compatibility layer.",
+      "description": "An NVIDIA RTX-tuned build of the VIctory Xbox Series compatibility layer.",
       "gpuVendors": [
         "nvidia"
       ],
-      "gpuNote": "Discussed on RTX 4070 laptop, RTX 5070 and other NVIDIA cards.",
+      "gpuNote": "The preview claims performance on an RTX 5070. · Discussed on RTX 4070 laptop, RTX 5070 and other NVIDIA cards.",
       "vramTiers": [
         "low"
       ],
@@ -25,20 +25,22 @@
         "windows"
       ],
       "status": "experimental",
-      "buildNotes": "The cited release provides a Windows executable; a chat post describes VICTORY_CARD_STEPS=0 as a workaround for stretched geometry in related foxhound-based builds.",
+      "buildNotes": "The preview advertises DLSS, frame generation, an F1 settings menu and F3 statistics. The cited release provides a Windows executable; a chat post describes VICTORY_CARD_STEPS=0 as a workaround for stretched geometry in related foxhound-based builds.",
       "communityVerdict": "mixed",
-      "communityNotes": "A user with an 8 GB RTX 4070 laptop described it as smooth, while another reported about 9 FPS and texture errors. Reports are user claims and configurations differ.",
-      "mentionCount": 53,
+      "communityNotes": "Users shared it for others to try and one said they would check it. The preview's 26–30 FPS figure is a project claim, not a verified result in this exchange. A user with an 8 GB RTX 4070 laptop described it as smooth, while another reported about 9 FPS and texture errors. Reports are user claims and configurations differ.",
+      "mentionCount": 55,
       "forkedFrom": null,
-      "stars": 1304,
+      "stars": 1344,
       "pushedAt": "2026-11-27T17:12:07Z",
       "synthetic": false,
-      "forksCount": 438,
-      "openIssues": 50,
+      "forksCount": 455,
+      "openIssues": 53,
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustedSource": true,
+      "trustRating": "high"
     },
     {
       "slug": "clankenjoyer/scarlet-fps",
@@ -63,17 +65,18 @@
       "communityNotes": "Users recommended it for performance and one reported roughly 15–20 FPS on a laptop RTX 4070. Its author described it as stable at the time, though performance and graphics issues remained.",
       "mentionCount": 38,
       "forkedFrom": "Yaekai/victory-scarlett-3070",
-      "stars": 11,
-      "pushedAt": "2026-11-27T17:11:43Z",
+      "stars": 12,
+      "pushedAt": "2026-11-27T17:26:52Z",
       "synthetic": false,
-      "forksCount": 1,
+      "forksCount": 2,
       "openIssues": 0,
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
       "ancestryChain": [
         "Yaekai/victory-scarlett-3070"
-      ]
+      ],
+      "trustRating": "moderate"
     },
     {
       "slug": "Kemerd/VIctory-NVIDIA-RT",
@@ -106,7 +109,8 @@
       "archivedOnGithub": false,
       "ancestryChain": [
         "trustno1-coder/VIctory-NVIDIA"
-      ]
+      ],
+      "trustRating": "moderate"
     },
     {
       "slug": "BvtterFvcker/VIcious-Scarlett",
@@ -130,24 +134,25 @@
       "mentionCount": 21,
       "forkedFrom": null,
       "stars": 0,
-      "pushedAt": "2026-11-27T15:27:56Z",
+      "pushedAt": "2026-11-27T17:27:27Z",
       "synthetic": false,
       "forksCount": 1,
       "openIssues": 1,
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "moderate"
     },
     {
       "slug": "Yaekai/victory-scarlett-3070",
       "url": "https://github.com/Yaekai/victory-scarlett-3070",
       "category": "translation",
-      "description": "An Op-lite VIctory Scarlett fork tuned for NVIDIA RTX 3070-class 8 GB GPUs.",
+      "description": "An Op-lite VIctory Scarlett fork tuned for RTX 3070 GPUs with 8 GB VRAM.",
       "gpuVendors": [
         "nvidia"
       ],
-      "gpuNote": "Targets 8 GB NVIDIA GPUs; users also discussed testing on a 6 GB RTX 3060.",
+      "gpuNote": "The author targets the RTX 3070 and its 8 GB of VRAM. · Targets 8 GB NVIDIA GPUs; users also discussed testing on a 6 GB RTX 3060.",
       "vramTiers": [
         "low"
       ],
@@ -155,10 +160,10 @@
       "graphicsApis": [],
       "platforms": [],
       "status": "experimental",
-      "buildNotes": "The chat linked the scarlett-fox branch as well as the repository root.",
+      "buildNotes": "The author listed a 60 FPS unlock and fixes and features from other repositories. The chat linked the scarlett-fox branch as well as the repository root.",
       "communityVerdict": "mixed",
-      "communityNotes": "One user said it stood out on a 6 GB RTX 3060 laptop, while another reported about 2 FPS on a 2080 Ti. Users also asked how to operate the mouse and camera.",
-      "mentionCount": 13,
+      "communityNotes": "The author claimed 10–17 FPS near Jason's location and 20–23 FPS in the boat prologue; the post also says untested, leaving the scope of testing unclear. One user said it stood out on a 6 GB RTX 3060 laptop, while another reported about 2 FPS on a 2080 Ti. Users also asked how to operate the mouse and camera.",
+      "mentionCount": 14,
       "forkedFrom": "Op-lite/victory-scarlett",
       "stars": 76,
       "pushedAt": "2026-11-27T13:54:12Z",
@@ -170,14 +175,18 @@
       "archivedOnGithub": false,
       "ancestryChain": [
         "Op-lite/victory-scarlett"
-      ]
+      ],
+      "trustedSource": true,
+      "trustRating": "high"
     },
     {
       "slug": "Op-lite/victory-scarlett",
       "url": "https://github.com/Op-lite/victory-scarlett",
       "category": "translation",
-      "description": "A VIctory layer fork with memory emulation, streaming, submission-path and visual changes.",
-      "gpuVendors": [],
+      "description": "A VIctory compatibility-layer fork with memory emulation, streaming, submission-path and visual changes.",
+      "gpuVendors": [
+        "nvidia"
+      ],
       "vramTiers": [
         "unknown"
       ],
@@ -185,12 +194,12 @@
       "graphicsApis": [],
       "platforms": [],
       "status": "experimental",
-      "buildNotes": "The repository preview mentions tools and notes alongside its layer changes.",
+      "buildNotes": "The author posted successive updates, including one intended to reduce incorrect face rendering. The repository preview mentions tools and notes alongside its layer changes.",
       "communityVerdict": "mixed",
-      "communityNotes": "Users praised the author's work and discussed its memory optimizations, but one tester cautioned that it remained buggy on their system.",
-      "mentionCount": 11,
+      "communityNotes": "Users praised the author's work and discussed making further forks. The author called one earlier version outdated and later shared what they described as their best-performing build. Users praised the author's work and discussed its memory optimizations, but one tester cautioned that it remained buggy on their system.",
+      "mentionCount": 19,
       "forkedFrom": null,
-      "stars": 12,
+      "stars": 14,
       "pushedAt": "2026-11-27T00:52:37Z",
       "synthetic": false,
       "forksCount": 2,
@@ -198,7 +207,10 @@
       "defaultBranch": "scarlett-fox",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustedSource": true,
+      "gpuNote": "Its author identified an RTX 4080 Super system.",
+      "trustRating": "high"
     },
     {
       "slug": "TheGameOnAddict/PalmVI_Launcher",
@@ -219,7 +231,7 @@
       "mentionCount": 11,
       "forkedFrom": "Z-rox/mandyhub",
       "stars": 18,
-      "pushedAt": "2026-11-27T15:40:11Z",
+      "pushedAt": "2026-11-27T17:26:41Z",
       "synthetic": false,
       "forksCount": 0,
       "openIssues": 0,
@@ -228,7 +240,8 @@
       "archivedOnGithub": false,
       "ancestryChain": [
         "Z-rox/mandyhub"
-      ]
+      ],
+      "trustRating": "caution"
     },
     {
       "slug": "WASDeKeys/VIctory-NVIDIA",
@@ -261,7 +274,8 @@
       "archivedOnGithub": false,
       "ancestryChain": [
         "trustno1-coder/VIctory-NVIDIA"
-      ]
+      ],
+      "trustRating": "moderate"
     },
     {
       "slug": "Keel62155/VIctoryUnified",
@@ -292,7 +306,8 @@
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "low"
     },
     {
       "slug": "WASDeKeys/victory-low-end-pc",
@@ -317,7 +332,7 @@
       "communityNotes": "The author requested feedback on whether it worked, and another user incorporated it into a personal combination of changes. The quoted 6 GB result is a project claim.",
       "mentionCount": 6,
       "forkedFrom": "Impre-visible/victory-gtx1660",
-      "stars": 33,
+      "stars": 34,
       "pushedAt": "2026-11-27T14:01:25Z",
       "synthetic": false,
       "forksCount": 19,
@@ -327,7 +342,8 @@
       "archivedOnGithub": false,
       "ancestryChain": [
         "Impre-visible/victory-gtx1660"
-      ]
+      ],
+      "trustRating": "low"
     },
     {
       "slug": "olivaman52/mozza-victory-low-end-pc",
@@ -358,7 +374,8 @@
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "low"
     },
     {
       "slug": "mazenelnahal11/betterVIctory-Nvidia",
@@ -389,7 +406,8 @@
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "low"
     },
     {
       "slug": "Belobug/VIctory-Belobug-AMD",
@@ -406,8 +424,8 @@
       "vramMinGb": null,
       "graphicsApis": [],
       "platforms": [],
-      "status": "experimental",
-      "buildNotes": "The affected user said they had enabled an fs4k performance flag.",
+      "status": "archived",
+      "buildNotes": "The affected user said they had enabled an fs4k performance flag. (GitHub repository currently returns 404 / unavailable.)",
       "communityVerdict": "caution",
       "communityNotes": "A user reported a crash during the splash screen and asked whether memory was responsible; the cause was not established in the replies. A user reported a splash-screen crash and another suggested a CPU issue, without establishing the cause. A reply in the same thread claimed stable 30 FPS with FSR4 Quality, although its exact configuration was unclear.",
       "mentionCount": 11,
@@ -420,7 +438,8 @@
       "defaultBranch": "a-publier",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "caution"
     },
     {
       "slug": "dudegio/Neptune-GDeflate",
@@ -452,7 +471,8 @@
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "moderate"
     },
     {
       "slug": "Vyto-Line/VIctory-NVIDIA-FG-Budget-Build",
@@ -485,7 +505,8 @@
       "archivedOnGithub": false,
       "ancestryChain": [
         "trustno1-coder/VIctory-NVIDIA"
-      ]
+      ],
+      "trustRating": "low"
     },
     {
       "slug": "Dolberthi/neptune-dolberth-nvidia-8gb",
@@ -520,7 +541,8 @@
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "low"
     },
     {
       "slug": "oliking800/victory-agility-patcher",
@@ -552,7 +574,8 @@
       "defaultBranch": "main",
       "language": "PowerShell",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "low"
     },
     {
       "slug": "foxhound/VIctory-NVIDIA",
@@ -579,7 +602,8 @@
       "forkedFrom": null,
       "stars": 0,
       "pushedAt": "2026-11-27T17:25:41.389Z",
-      "synthetic": false
+      "synthetic": false,
+      "trustRating": "caution"
     },
     {
       "slug": "Spaghetih/victory-sley-fork",
@@ -601,7 +625,7 @@
       "communityNotes": "A user proposed testing it and asked whether it was good; no result was established in the cited exchange.",
       "mentionCount": 2,
       "forkedFrom": null,
-      "stars": 113,
+      "stars": 114,
       "pushedAt": "2026-11-27T11:35:15Z",
       "synthetic": false,
       "forksCount": 9,
@@ -609,7 +633,8 @@
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "low"
     },
     {
       "slug": "Dastano/VIctory-NVIDIA",
@@ -633,7 +658,7 @@
       "mentionCount": 2,
       "forkedFrom": "trustno1-coder/VIctory-NVIDIA",
       "stars": 0,
-      "pushedAt": "2026-11-27T17:01:45Z",
+      "pushedAt": "2026-11-27T17:26:47Z",
       "synthetic": false,
       "forksCount": 0,
       "openIssues": 0,
@@ -641,7 +666,8 @@
       "archivedOnGithub": false,
       "ancestryChain": [
         "trustno1-coder/VIctory-NVIDIA"
-      ]
+      ],
+      "trustRating": "moderate"
     },
     {
       "slug": "TaynanGT/Vice-Tay",
@@ -665,16 +691,17 @@
       "mentionCount": 2,
       "forkedFrom": "Marvisak/VIctory",
       "stars": 311,
-      "pushedAt": "2026-11-27T17:25:27Z",
+      "pushedAt": "2026-11-27T17:32:52Z",
       "synthetic": false,
-      "forksCount": 118,
-      "openIssues": 120,
+      "forksCount": 119,
+      "openIssues": 119,
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
       "ancestryChain": [
         "Marvisak/VIctory"
-      ]
+      ],
+      "trustRating": "moderate"
     },
     {
       "slug": "NVIDIA-RTX/Streamline",
@@ -705,7 +732,8 @@
       "defaultBranch": "main",
       "language": "C",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "high"
     },
     {
       "slug": "GameTechDev/PresentMon",
@@ -733,7 +761,8 @@
       "defaultBranch": "main",
       "language": "C++",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "high"
     },
     {
       "slug": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
@@ -763,7 +792,8 @@
       "defaultBranch": "main",
       "language": "C++",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "high"
     },
     {
       "slug": "intel/xess",
@@ -793,7 +823,8 @@
       "defaultBranch": "main",
       "language": "C",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "high"
     },
     {
       "slug": "nullbrik/RageForge",
@@ -821,7 +852,8 @@
       "defaultBranch": "main",
       "language": "C#",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "low"
     },
     {
       "slug": "viper-community/viper",
@@ -849,7 +881,8 @@
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "low"
     },
     {
       "slug": "MKmajster/victory-fork-8gb",
@@ -884,7 +917,8 @@
       "ancestryChain": [
         "fxceless/victory-fork",
         "soldsawn/victory-nvidia-8gb"
-      ]
+      ],
+      "trustRating": "low"
     },
     {
       "slug": "EhRabz/Claude9",
@@ -907,7 +941,7 @@
       "communityNotes": "The poster invited another user to try it and report back; no test result appears in the cited exchange.",
       "mentionCount": 1,
       "forkedFrom": "trustno1-coder/VIctory-NVIDIA",
-      "stars": 0,
+      "stars": 1,
       "pushedAt": "2026-11-27T16:57:37Z",
       "synthetic": false,
       "forksCount": 0,
@@ -916,7 +950,8 @@
       "archivedOnGithub": false,
       "ancestryChain": [
         "trustno1-coder/VIctory-NVIDIA"
-      ]
+      ],
+      "trustRating": "low"
     },
     {
       "slug": "Marvisak/VIctory",
@@ -940,11 +975,12 @@
       "pushedAt": "2026-11-25T23:27:48Z",
       "synthetic": false,
       "forksCount": 2335,
-      "openIssues": 2234,
+      "openIssues": 2238,
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "high"
     },
     {
       "slug": "LibsMQG/hle-d3d12-7900xtx",
@@ -977,7 +1013,8 @@
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "moderate"
     },
     {
       "slug": "eikkapine/victory-amd",
@@ -1001,14 +1038,15 @@
       "mentionCount": 39,
       "forkedFrom": null,
       "stars": 14,
-      "pushedAt": "2026-11-27T13:53:55Z",
+      "pushedAt": "2026-11-27T17:35:44Z",
       "synthetic": false,
       "forksCount": 3,
       "openIssues": 2,
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "moderate"
     },
     {
       "slug": "computermakemegta6/VIctory-BigCheese",
@@ -1041,7 +1079,8 @@
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "moderate"
     },
     {
       "slug": "zocram4cc/victory-linux-perf",
@@ -1067,7 +1106,7 @@
       "mentionCount": 11,
       "forkedFrom": "PastiiJay/klbf-lab",
       "stars": 4,
-      "pushedAt": "2026-11-27T17:18:09Z",
+      "pushedAt": "2026-11-27T17:35:22Z",
       "synthetic": false,
       "forksCount": 3,
       "openIssues": 0,
@@ -1076,7 +1115,8 @@
       "archivedOnGithub": false,
       "ancestryChain": [
         "PastiiJay/klbf-lab"
-      ]
+      ],
+      "trustRating": "moderate"
     },
     {
       "slug": "darksidexc/Dark-Victory-RX6600-I714700KF-VI",
@@ -1107,17 +1147,18 @@
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "moderate"
     },
     {
       "slug": "PastiiJay/klbf-lab",
       "url": "https://github.com/PastiiJay/klbf-lab",
       "category": "translation",
-      "description": "A Windows Xbox Series X and S compatibility layer with AMD Radeon fixes and optional FSR frame generation.",
+      "description": "A VIctory-related AMD beta development line discussed as KLBF Lab.",
       "gpuVendors": [
         "amd"
       ],
-      "gpuNote": "Reports covered RX 9070 XT and RX 6800 XT systems.",
+      "gpuNote": "The beta-amd branch was offered to AMD users for testing. · Reports covered RX 9070 XT and RX 6800 XT systems.",
       "vramTiers": [
         "unknown"
       ],
@@ -1128,10 +1169,10 @@
         "linux"
       ],
       "status": "experimental",
-      "buildNotes": "The Linux report used Proton and beta-amd v12. The project maintainer requested that detailed benchmark reports be filed as GitHub issues.",
+      "buildNotes": "The maintainer announced beta-amd v12 and asked AMD users for test results. The Linux report used Proton and beta-amd v12. The project maintainer requested that detailed benchmark reports be filed as GitHub issues.",
       "communityVerdict": "caution",
-      "communityNotes": "A tester reported booting and playing the opening cutscene at about 1.8 FPS under Linux/Proton, and another reported invalid black-frame benchmark results on Windows. A separate issue alleged that benchmark counters were hard-coded; this is a reporter's claim, not independently verified here.",
-      "mentionCount": 6,
+      "communityNotes": "A user reacted positively to the beta announcement. The maintainer also expressed interest in integrating work from rodrion-vi with credit; the announcement itself did not provide a reproducible performance result. A tester reported booting and playing the opening cutscene at about 1.8 FPS under Linux/Proton, and another reported invalid black-frame benchmark results on Windows. A separate issue alleged that benchmark counters were hard-coded; this is a reporter's claim, not independently verified here.",
+      "mentionCount": 8,
       "forkedFrom": null,
       "stars": 178,
       "pushedAt": "2026-11-27T16:06:38Z",
@@ -1141,7 +1182,9 @@
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustedSource": true,
+      "trustRating": "caution"
     },
     {
       "slug": "computermakemegta6/victory-amd-16gb-play",
@@ -1174,7 +1217,8 @@
       "archivedOnGithub": false,
       "ancestryChain": [
         "eikkapine/victory-amd"
-      ]
+      ],
+      "trustRating": "moderate"
     },
     {
       "slug": "Slaktarn700/SlaktarnVI",
@@ -1199,21 +1243,22 @@
       "communityNotes": "Replies clarified that the build was for Linux and asked about feedback and game files; no performance result was established in the cited exchange.",
       "mentionCount": 4,
       "forkedFrom": null,
-      "stars": 129,
+      "stars": 130,
       "pushedAt": "2026-11-27T16:02:02Z",
       "synthetic": false,
       "forksCount": 42,
-      "openIssues": 2,
+      "openIssues": 3,
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "low"
     },
     {
       "slug": "rorodev6/victory-megafork-amd",
       "url": "https://github.com/rorodev6/victory-megafork-amd",
       "category": "translation",
-      "description": "An AMD-oriented VIctory megafork shared for community development and testing.",
+      "description": "An AMD-oriented VIctory megafork.",
       "gpuVendors": [
         "amd"
       ],
@@ -1224,10 +1269,10 @@
       "graphicsApis": [],
       "platforms": [],
       "status": "experimental",
-      "buildNotes": "Users discussed reviewing pull requests and contributing improvements to the megafork.",
+      "buildNotes": "The author posted the link beside an NVIDIA megafork. Users discussed reviewing pull requests and contributing improvements to the megafork.",
       "communityVerdict": "unverified",
-      "communityNotes": "Users requested its link and asked whether it was the best build. A later poster said their own fork incorporated the megafork and additional fixes.",
-      "mentionCount": 3,
+      "communityNotes": "The author shared the repository and requested stars; the adjacent exchange contained no specific test result. Users requested its link and asked whether it was the best build. A later poster said their own fork incorporated the megafork and additional fixes.",
+      "mentionCount": 4,
       "forkedFrom": null,
       "stars": 55,
       "pushedAt": "2026-11-26T21:31:27Z",
@@ -1237,7 +1282,9 @@
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustedSource": true,
+      "trustRating": "high"
     },
     {
       "slug": "illu0x/hle-d3d12-7900xtx",
@@ -1271,7 +1318,8 @@
       "archivedOnGithub": false,
       "ancestryChain": [
         "LibsMQG/hle-d3d12-7900xtx"
-      ]
+      ],
+      "trustRating": "low"
     },
     {
       "slug": "isaac-btw/AmericasLauncher",
@@ -1294,35 +1342,36 @@
       "mentionCount": 2,
       "forkedFrom": null,
       "stars": 188,
-      "pushedAt": "2026-11-27T11:55:00Z",
+      "pushedAt": "2026-11-27T17:35:53Z",
       "synthetic": false,
       "forksCount": 22,
       "openIssues": 8,
       "defaultBranch": "main",
       "language": "C#",
       "archivedOnGithub": false,
-      "ancestryChain": []
+      "ancestryChain": [],
+      "trustRating": "low"
     },
     {
       "slug": "gleaf-6/VIctory-7900XTX-",
       "url": "https://github.com/gleaf-6/VIctory-7900XTX-",
       "category": "translation",
-      "description": "A VIctory build whose preview describes a Series S profile with FidelityFX upscaling and AMD frame generation.",
+      "description": "A VIctory build with a Series S profile, FidelityFX upscaling and AMD frame generation.",
       "gpuVendors": [
         "amd"
       ],
-      "gpuNote": "A user tested it on an RX 6750 XT; the preview also reports an RX 7600 result.",
+      "gpuNote": "The author reported on an RX 7600 with 8 GB VRAM. · A user tested it on an RX 6750 XT; the preview also reports an RX 7600 result.",
       "vramTiers": [
-        "unknown"
+        "low"
       ],
       "vramMinGb": null,
       "graphicsApis": [],
       "platforms": [],
       "status": "experimental",
-      "buildNotes": "The preview lists two-plane composition and AMD frame generation.",
+      "buildNotes": "The preview mentions two-plane composition and AMD frame generation. The preview lists two-plane composition and AMD frame generation.",
       "communityVerdict": "mixed",
-      "communityNotes": "A user reported playing a mission for 25 minutes at 6–9 FPS on an RX 6750 XT. The preview separately claims 6–8 FPS and approximately 15 displayed with frame generation on an RX 7600.",
-      "mentionCount": 1,
+      "communityNotes": "The author claimed roughly 7–9 native FPS and around 19 displayed FPS with frame generation on an RX 7600. No independent confirmation appears in the linked exchange. A user reported playing a mission for 25 minutes at 6–9 FPS on an RX 6750 XT. The preview separately claims 6–8 FPS and approximately 15 displayed with frame generation on an RX 7600.",
+      "mentionCount": 2,
       "forkedFrom": null,
       "stars": 11,
       "pushedAt": "2026-11-27T16:08:30Z",
@@ -1332,7 +1381,265 @@
       "defaultBranch": "main",
       "language": "Rust",
       "archivedOnGithub": false,
+      "ancestryChain": [],
+      "trustedSource": true,
+      "trustRating": "high"
+    },
+    {
+      "slug": "maanHimself/OpenDLSS-NR",
+      "url": "https://github.com/maanHimself/OpenDLSS-NR",
+      "category": "tools",
+      "description": "A Vulkan reimplementation of NVIDIA's DLSS 5 neural-rendering network, according to its repository preview.",
+      "gpuVendors": [
+        "nvidia"
+      ],
+      "gpuNote": "A commenter discussed adapting FP8 operations for GPUs without the required support, at the cost of slower inference.",
+      "vramTiers": [
+        "unknown"
+      ],
+      "vramMinGb": null,
+      "graphicsApis": [
+        "vulkan"
+      ],
+      "platforms": [],
+      "status": "experimental",
+      "buildNotes": "The proposed adaptation dequantizes FP8 inputs, runs matrix multiplication in BF16 or FP16, and quantizes again; it was presented as a proposal rather than a confirmed implementation.",
+      "communityVerdict": "unverified",
+      "communityNotes": "A participant shared the project and proposed how to broaden hardware support. No GTA VI integration or independent confirmation of the preview's accuracy claim was reported.",
+      "mentionCount": 2,
+      "trustedSource": true,
+      "forkedFrom": null,
+      "stars": 1063,
+      "pushedAt": "2026-09-21T16:16:55Z",
+      "synthetic": false,
+      "trustRating": "high",
+      "forksCount": 92,
+      "openIssues": 10,
+      "defaultBranch": "main",
+      "language": "JavaScript",
+      "archivedOnGithub": false,
       "ancestryChain": []
+    },
+    {
+      "slug": "zeex64/VIctory-7900XTX",
+      "url": "https://github.com/zeex64/VIctory-7900XTX",
+      "category": "translation",
+      "description": "A VIctory fork shared through an intentionally spaced GitHub link.",
+      "gpuVendors": [],
+      "vramTiers": [
+        "unknown"
+      ],
+      "vramMinGb": null,
+      "graphicsApis": [],
+      "platforms": [],
+      "status": "experimental",
+      "buildNotes": "The link was deliberately spaced because a bot was blocking it; no specific build flags were supplied.",
+      "communityVerdict": "caution",
+      "communityNotes": "A user said the fork seemed good, but reported one antivirus detection and said other checks did not detect a problem. The log does not establish whether the detection was a false positive or whether the files were safe.",
+      "mentionCount": 2,
+      "trustedSource": true,
+      "forkedFrom": "avatarmanz/VIctory-7900XTX",
+      "stars": 10,
+      "pushedAt": "2026-11-26T06:02:42Z",
+      "synthetic": false,
+      "trustRating": "caution",
+      "forksCount": 0,
+      "openIssues": 0,
+      "defaultBranch": "main",
+      "language": "Rust",
+      "archivedOnGithub": false,
+      "ancestryChain": [
+        "avatarmanz/VIctory-7900XTX"
+      ]
+    },
+    {
+      "slug": "rorodev6/victory-nvidia-megafork",
+      "url": "https://github.com/rorodev6/victory-nvidia-megafork",
+      "category": "translation",
+      "description": "An experimental NVIDIA development line for the Victory Megafork.",
+      "gpuVendors": [
+        "nvidia"
+      ],
+      "vramTiers": [
+        "unknown"
+      ],
+      "vramMinGb": null,
+      "graphicsApis": [],
+      "platforms": [],
+      "status": "experimental",
+      "buildNotes": "The link was posted alongside the AMD megafork.",
+      "communityVerdict": "unverified",
+      "communityNotes": "The author shared the link; the adjacent messages did not establish a test result for this repository.",
+      "mentionCount": 1,
+      "trustedSource": true,
+      "forkedFrom": null,
+      "stars": 180,
+      "pushedAt": "2026-11-26T21:49:12Z",
+      "synthetic": false,
+      "trustRating": "moderate",
+      "forksCount": 40,
+      "openIssues": 6,
+      "defaultBranch": "main",
+      "language": "Rust",
+      "archivedOnGithub": false,
+      "ancestryChain": []
+    },
+    {
+      "slug": "XaviFortes/VIctory-RDNA",
+      "url": "https://github.com/XaviFortes/VIctory-RDNA",
+      "category": "translation",
+      "description": "An RDNA-focused VIctory project using renderer patches and ahead-of-time shaders, initially targeting the RX 7900 XTX.",
+      "gpuVendors": [
+        "amd"
+      ],
+      "gpuNote": "The repository preview names RX 7900 XTX as the initial target.",
+      "vramTiers": [
+        "unknown"
+      ],
+      "vramMinGb": null,
+      "graphicsApis": [],
+      "platforms": [],
+      "status": "experimental",
+      "buildNotes": "The preview states a goal of stable 30-plus FPS without ray tracing; this is a goal, not a confirmed result.",
+      "communityVerdict": "unverified",
+      "communityNotes": "A user thought it looked promising but explicitly said their test and contributions would have to wait.",
+      "mentionCount": 1,
+      "trustedSource": true,
+      "forkedFrom": "avatarmanz/VIctory-7900XTX",
+      "stars": 17,
+      "pushedAt": "2026-11-27T14:47:26Z",
+      "synthetic": false,
+      "trustRating": "moderate",
+      "forksCount": 1,
+      "openIssues": 0,
+      "defaultBranch": "main",
+      "language": "Rust",
+      "archivedOnGithub": false,
+      "ancestryChain": [
+        "avatarmanz/VIctory-7900XTX"
+      ]
+    },
+    {
+      "slug": "LooperSalty/AnyXboxX",
+      "url": "https://github.com/LooperSalty/AnyXboxX",
+      "category": "xbox-emu",
+      "description": "An Xbox Series X emulator prototype using GDK high-level emulation on Unicorn, according to its repository preview.",
+      "gpuVendors": [],
+      "vramTiers": [
+        "unknown"
+      ],
+      "vramMinGb": null,
+      "graphicsApis": [],
+      "platforms": [],
+      "status": "experimental",
+      "buildNotes": "The preview identifies the project as a prototype; no build instructions are included in the exchange.",
+      "communityVerdict": "unverified",
+      "communityNotes": "The link was shared in response to a request, with no reported boot or game test in the associated exchange.",
+      "mentionCount": 1,
+      "trustedSource": true,
+      "forkedFrom": null,
+      "stars": 503,
+      "pushedAt": "2026-11-27T17:19:22Z",
+      "synthetic": false,
+      "trustRating": "moderate",
+      "forksCount": 90,
+      "openIssues": 103,
+      "defaultBranch": "main",
+      "language": "Rust",
+      "archivedOnGithub": false,
+      "ancestryChain": []
+    },
+    {
+      "slug": "Paradoxo321/rodrion-vi",
+      "url": "https://github.com/Paradoxo321/rodrion-vi",
+      "category": "translation",
+      "description": "An AMD RDNA 2 and RX 6600-oriented VIctory build with unified-memory work and a custom launcher.",
+      "gpuVendors": [
+        "amd"
+      ],
+      "gpuNote": "The author reported testing with an RX 6600.",
+      "vramTiers": [
+        "unknown"
+      ],
+      "vramMinGb": null,
+      "graphicsApis": [],
+      "platforms": [],
+      "status": "experimental",
+      "buildNotes": "The preview mentions tiled physical-page pooling, SAM/ReBAR, RDNA shaders and a custom keymap. The author identified 16 GB system RAM, not VRAM.",
+      "communityVerdict": "unverified",
+      "communityNotes": "The author claimed v1.6 reached 10 native FPS and 23 FPS with frame generation, and later said an unreleased v1.8 was stable while driving. A KLBF Lab maintainer praised the described improvements and expressed interest in merging them.",
+      "mentionCount": 1,
+      "trustedSource": true,
+      "forkedFrom": null,
+      "stars": 24,
+      "pushedAt": "2026-11-27T00:50:22Z",
+      "synthetic": false,
+      "trustRating": "moderate",
+      "forksCount": 2,
+      "openIssues": 3,
+      "defaultBranch": "main",
+      "language": "Rust",
+      "archivedOnGithub": false,
+      "ancestryChain": []
+    },
+    {
+      "slug": "polackangry/POLSKAGUROM",
+      "url": "https://github.com/polackangry/POLSKAGUROM",
+      "category": "translation",
+      "description": "An NVIDIA RTX-focused VIctory fork using DirectX 12, DXIL and DXR 1.1 according to its preview.",
+      "gpuVendors": [
+        "nvidia"
+      ],
+      "gpuNote": "The preview names Wave32, ReBAR and a 16 GB VRAM residency configuration.",
+      "vramTiers": [
+        "high"
+      ],
+      "vramMinGb": null,
+      "graphicsApis": [
+        "dx12"
+      ],
+      "platforms": [],
+      "status": "experimental",
+      "buildNotes": "The preview also names a 32 GB system-RAM residency configuration; these figures do not establish minimum requirements.",
+      "communityVerdict": "unverified",
+      "communityNotes": "The author shared it as their newest build; the adjacent replies did not report a test.",
+      "mentionCount": 1,
+      "trustedSource": true,
+      "forkedFrom": null,
+      "stars": 12,
+      "pushedAt": "2026-11-27T02:31:59Z",
+      "synthetic": false,
+      "trustRating": "moderate",
+      "forksCount": 1,
+      "openIssues": 0,
+      "defaultBranch": "main",
+      "language": "Rust",
+      "archivedOnGithub": false,
+      "ancestryChain": []
+    },
+    {
+      "slug": "avatarmanz/VIctory-7900XTX",
+      "url": "https://github.com/avatarmanz/VIctory-7900XTX",
+      "category": "translation",
+      "description": "A VIctory repository referenced through a pull request praised in the discussion.",
+      "gpuVendors": [],
+      "vramTiers": [
+        "unknown"
+      ],
+      "vramMinGb": null,
+      "graphicsApis": [],
+      "platforms": [],
+      "status": "archived",
+      "buildNotes": "A user specifically praised pull request 440; the log does not describe its changes in that message. (Upstream GitHub repository currently returns 404 / unavailable.)",
+      "communityVerdict": "unverified",
+      "communityNotes": "A user praised a contributor's pull request, but the relevant exchange did not establish a build or gameplay result.",
+      "mentionCount": 1,
+      "trustedSource": true,
+      "forkedFrom": null,
+      "stars": 0,
+      "pushedAt": "2026-11-27T17:35:32.775Z",
+      "synthetic": false,
+      "trustRating": "moderate"
     }
   ]
 }

@@ -987,6 +987,46 @@ textarea {
   color: var(--status-broken-text);
 }
 
+.pill-trust-high {
+  background-color: #132c21;
+  border-color: #2c6e49;
+  color: #86efac;
+}
+
+.pill-trust-moderate {
+  background-color: #16263b;
+  border-color: #2f5482;
+  color: #93c5fd;
+}
+
+.pill-trust-low {
+  background-color: #1e232b;
+  border-color: #363e4a;
+  color: #9aa7b8;
+}
+
+.pill-trust-caution {
+  background-color: #3b181d;
+  border-color: #8f303c;
+  color: #fca5a5;
+}
+
+.trust-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  background-color: #121923;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+}
+
+.trust-notice strong {
+  color: var(--text-primary);
+}
+
 .pill-context {
   background-color: transparent;
   border-color: #384354;
