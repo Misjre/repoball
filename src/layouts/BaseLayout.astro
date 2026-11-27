@@ -1,0 +1,42 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'GTA VI PC recompilation frameworks, translation layers, Xbox & PS5 emulators — organized by multi-level GitHub fork lineage, GPU vendor, and VRAM budget.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0d1117" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!--
+THESIS: Group GTA VI recompilation and emulator GitHub repositories into collapsible fork-family stacks paired with a persistent hardware-targeting sidebar, refusing flat awesome-list grids that erase fork ancestry.
+OWN-WORLD: GitHub-dark engineering surfaces (#0d1117 canvas, #0f141b bar, #11161e sidebar, #141a22 cards, 1px #29323e borders, 8px radius), #58a6ff links, #3fb950 sync/active, crimson AMD (#6f232d), emerald NVIDIA (#205729), cobalt Intel (#1b4887), and amber Low-VRAM (#6b4e11) target pills.
+STORY: Visitors filter by GPU vendor and VRAM budget, trace exact root -> fork -> nested-fork lineage at any depth, and launch the matching GitHub repo; admins curate and trigger refreshes at /admin.
+FIRST VIEWPORT: 60px top bar (Repoball mark, search, 30m sync status, Admin), 264px left hardware sidebar (Category, GPU Target, VRAM Budget, Fork Lineage, Build Status), right stream of grouped Fork Family Stacks with orthogonal tree elbows.
+FORM: Category Standard (canon) — Faceted Sidebar + Fork Family Stacks (comp-3-sidebar-stacks), seed 4e095774.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+    -->
+    <slot />
+  </body>
+</html>

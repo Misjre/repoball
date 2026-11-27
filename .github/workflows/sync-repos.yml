@@ -1,0 +1,48 @@
+name: Sync GitHub Repos (30m Cadence)
+
+on:
+  schedule:
+    # Free 30-minute refresh cadence on GitHub Actions (bypasses Vercel Hobby 1/day cron limit)
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Reason for manual admin refresh'
+        required: false
+        default: 'manual-admin-refresh'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repoball-github-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run fork-lineage GitHub sync
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sync-github.mjs
+
+      - name: Commit & push only if upstream metadata changed
+        run: |
+          if git diff --quiet data/registry.json public/data/repos.json; then
+            echo "No repo changes detected — skipping commit to save Vercel build quota."
+            exit 0
+          fi
+          git config user.name "repoball-sync[bot]"
+          git config user.email "repoball-sync[bot]@users.noreply.github.com"
+          git add data/registry.json public/data/repos.json
+          git commit -m "chore(sync): refresh GitHub fork lineage & metadata"
+          git push

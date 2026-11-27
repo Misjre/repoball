@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T16:54:00Z",
+  "title": "Design System: Repoball",
+  "extensions": {
+    "colorMeta": {
+      "canvas": { "role": "neutral", "displayName": "Deep Canvas", "canonical": "#0d1117", "tonalRamp": ["#06080b", "#0a0f16", "#0d1117", "#141a22", "#1f2732", "#364150", "#7b8899", "#e6edf3"] },
+      "link-blue": { "role": "primary", "displayName": "GitHub Link Blue", "canonical": "#58a6ff", "tonalRamp": ["#0c1e36", "#14345c", "#1f6feb", "#388bfd", "#58a6ff", "#79c0ff", "#a5d6ff", "#dcebff"] },
+      "amd-crimson": { "role": "secondary", "displayName": "AMD Crimson", "canonical": "#6f232d", "tonalRamp": ["#2d0e12", "#4c171e", "#6f232d", "#842834", "#a53c4a", "#c95866", "#f09aa4", "#ffe0e4"] },
+      "nvidia-emerald": { "role": "secondary", "displayName": "NVIDIA Emerald", "canonical": "#205729", "tonalRamp": ["#0d2411", "#163d1c", "#205729", "#276b32", "#3a8a46", "#56ad63", "#9ee0a8", "#d7fbe0"] },
+      "vram-amber": { "role": "tertiary", "displayName": "Low-VRAM Amber", "canonical": "#6b4e11", "tonalRamp": ["#2b1f07", "#4a350b", "#6b4e11", "#8c6616", "#ad7e1e", "#d4a134", "#f3cf7a", "#fef3c7"] }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Brand Title", "purpose": "Top navigation bar wordmark." },
+      "body": { "displayName": "Body Copy", "purpose": "Repository summaries and build notes." },
+      "mono": { "displayName": "Repository Slug", "purpose": "owner/repo paths, branches, and fork depth codes." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "ease-ui", "value": "140ms ease", "purpose": "Hover, border, and toggle state transitions." },
+      { "name": "ease-drawer", "value": "180ms cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Mobile sidebar slide-over transition." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "720px" },
+      { "name": "tablet", "value": "1024px" },
+      { "name": "max-container", "value": "1380px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary admin and reset actions.",
+      "html": "<button class=\"ds-btn-primary\">Save Repository</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; font-size: 13.5px; font-weight: 500; border-radius: 6px; border: 1px solid #388bfd; background: #1f6feb; color: #ffffff; cursor: pointer; transition: background-color 140ms ease, border-color 140ms ease; } .ds-btn-primary:hover { background: #388bfd; border-color: #58a6ff; } .ds-btn-primary:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Hardware Target Pills",
+      "kind": "chip",
+      "description": "Semantic GPU vendor and VRAM budget badges.",
+      "html": "<div class=\"ds-pill-row\"><span class=\"ds-pill ds-amd\">AMD Only</span><span class=\"ds-pill ds-nv\">NVIDIA</span><span class=\"ds-pill ds-vram\">8GB Low VRAM</span></div>",
+      "css": ".ds-pill-row { display: flex; gap: 6px; flex-wrap: wrap; } .ds-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 999px; font-size: 11.5px; font-weight: 600; border: 1px solid transparent; } .ds-amd { background: #6f232d; border-color: #a53c4a; color: #ffe0e4; } .ds-nv { background: #205729; border-color: #3a8a46; color: #d7fbe0; } .ds-vram { background: #6b4e11; border-color: #ad7e1e; color: #fef3c7; }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Top bar instant repository and GPU note search.",
+      "html": "<input class=\"ds-search\" type=\"search\" placeholder=\"Filter repositories, forks, or GPU notes...\" />",
+      "css": ".ds-search { width: 100%; height: 36px; padding: 0 12px; background: #0a0f16; border: 1px solid #29323e; border-radius: 6px; color: #e6edf3; font-size: 13px; } .ds-search::placeholder { color: #7b8899; } .ds-search:focus { outline: none; border-color: #58a6ff; background: #080c12; }"
+    },
+    {
+      "name": "Sync Status Pill",
+      "kind": "chip",
+      "description": "Live 30-minute GitHub Actions sync indicator.",
+      "html": "<div class=\"ds-sync\"><span class=\"ds-sync-dot\"></span><span>Synced 12m ago · 30m</span></div>",
+      "css": ".ds-sync { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; background: #132c21; border: 1px solid #255a3e; border-radius: 6px; color: #86efac; font-size: 12.5px; font-weight: 500; } .ds-sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #3fb950; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The GitHub-Dark Hardware Registry",
+    "overview": "Repoball embraces the familiar, high-trust visual vocabulary of GitHub-dark developer directories paired with ProtonDB/Modrinth-style faceted hardware filtering. Color never decorates chrome; dark navy-slate surfaces remain quiet so hardware-target badges and live sync status read instantaneously.",
+    "keyCharacteristics": [
+      "High-density dark-navy engineering surfaces separated by crisp 1px hairlines.",
+      "Strict semantic color quarantine for GPU vendor, VRAM tier, and build status pills.",
+      "Structural fork hierarchy via nested orthogonal rails (L0 -> L1 -> L2+).",
+      "Context-preserving filtering keeps non-matching ancestors visible as quiet context."
+    ],
+    "rules": [
+      {
+        "name": "The Hardware Color Quarantine Rule",
+        "body": "Saturated fills belong exclusively to GPU vendor pills, VRAM budget tags, build status indicators, and primary actions. Chrome and containers stay strictly neutral.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do preserve parent/root rows in dimmed upstream context mode whenever a child fork matches active hardware filters.",
+      "Do use tabular-nums on all star counts, sync timestamps, repository counts, and VRAM numbers.",
+      "Do use consistent 1.5px-2px stroke inline SVGs for every UI icon."
+    ],
+    "donts": [
+      "Don't flatten nested forks into a detached card grid that breaks parent -> child -> grandchild visibility.",
+      "Don't add drop shadows, neon glows, gradient text, or eyebrow kickers above headings.",
+      "Don't override [hidden] with unguarded display: flex or display: inline-flex rules."
+    ]
+  }
+}

@@ -1,0 +1,556 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadStaticRegistry } from '../lib/registry';
+import { formatRelativeTime } from '../lib/lineage';
+
+const registry = loadStaticRegistry();
+---
+
+<BaseLayout title="Admin Console — Repoball" description="Protected repository curation and manual GitHub sync console for Repoball.">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand" aria-label="Back to Repoball directory">
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <circle cx="20" cy="20" r="16.5" stroke="currentColor" stroke-width="1.4" opacity="0.9" />
+          <polygon points="20,4.5 34,12.5 34,27.5 20,35.5 6,27.5 6,12.5" stroke="currentColor" stroke-width="1.2" opacity="0.65" />
+          <circle cx="20" cy="20" r="2.6" fill="#58a6ff" />
+        </svg>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-name">Repoball Admin</span>
+          </div>
+          <div class="brand-sub-row">
+            <span class="brand-subtitle">Curation · Fork Lineage · Manual Sync</span>
+          </div>
+        </div>
+      </a>
+
+      <div style="flex: 1;"></div>
+
+      <div class="topbar-actions">
+        <div class="sync-pill tabular-nums">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span>Synced {formatRelativeTime(registry.meta.lastSyncedAt)} · {registry.meta.syncCadenceMinutes}m</span>
+        </div>
+        <a href="/" class="btn">Back to Directory</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-shell">
+    <section id="auth-gate" class="admin-panel">
+      <h1>Admin Authentication</h1>
+      <p class="repo-desc">
+        Only admins can add, classify, bulk-import, or manually sync repositories. Public visitors browse static CDN output with zero serverless quota cost.
+      </p>
+      <form id="login-form" class="admin-grid">
+        <div class="field field-full">
+          <label for="admin-secret-input">Admin Secret Token</label>
+          <input
+            id="admin-secret-input"
+            type="password"
+            placeholder="Enter ADMIN_SECRET (or 'dev-admin' in local dev)"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <div class="field-full" style="display: flex; align-items: center; gap: 10px;">
+          <button type="submit" class="btn btn-primary">Unlock Admin Console</button>
+          <span id="auth-feedback" class="age-stat"></span>
+        </div>
+      </form>
+    </section>
+
+    <div id="admin-workspace" hidden style="display: none; flex-direction: column; gap: 20px;">
+      <section class="admin-panel">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <div>
+            <h2>GitHub Sync &amp; Quota Control</h2>
+            <p class="repo-desc" style="margin-top: 4px;">
+              Automated sync runs every 30 minutes on GitHub Actions using conditional ETag requests and only commits/redeploys when upstream repos change.
+            </p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="manual-refresh-btn" class="btn btn-primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+              Manual Refresh Now
+            </button>
+            <button type="button" id="export-json-btn" class="btn">Download registry.json</button>
+            <button type="button" id="logout-btn" class="btn btn-ghost">Lock</button>
+          </div>
+        </div>
+        <div id="global-status" class="admin-status-msg" hidden></div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Add or Update Repository</h2>
+        <form id="repo-form" class="admin-grid">
+          <div class="field field-full">
+            <label for="f-slug">GitHub Repo URL or owner/repo</label>
+            <div style="display: flex; gap: 8px;">
+              <input id="f-slug" type="text" placeholder="https://github.com/owner/repo or owner/repo" required />
+              <button type="button" id="inspect-btn" class="btn">Auto-Inspect Fork Lineage</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-category">Category</label>
+            <select id="f-category">
+              <option value="recomp">Recomp Frameworks</option>
+              <option value="translation">Translation Layers</option>
+              <option value="xbox-emu">Xbox Emulators</option>
+              <option value="ps5-emu">PS5 Emulators</option>
+              <option value="tools">Tools &amp; Patches</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="f-status">Build Status</label>
+            <select id="f-status">
+              <option value="active">Active</option>
+              <option value="experimental">Experimental</option>
+              <option value="archived">Archived</option>
+              <option value="broken">Broken</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="f-forked-from">Immediate Upstream Parent (leave empty if Root)</label>
+            <input id="f-forked-from" type="text" placeholder="upstream-org/parent-repo" />
+          </div>
+
+          <div class="field">
+            <label for="f-vram-gb">Minimum VRAM (GB, optional)</label>
+            <input id="f-vram-gb" type="number" min="2" max="48" step="1" placeholder="e.g. 8, 12, 16" />
+          </div>
+
+          <div class="field">
+            <label>GPU Vendors</label>
+            <div class="checkbox-row">
+              <label class="checkbox-pill"><input type="checkbox" name="gpu" value="amd" checked /> AMD</label>
+              <label class="checkbox-pill"><input type="checkbox" name="gpu" value="nvidia" checked /> NVIDIA</label>
+              <label class="checkbox-pill"><input type="checkbox" name="gpu" value="intel" /> Intel</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>VRAM Tiers</label>
+            <div class="checkbox-row">
+              <label class="checkbox-pill"><input type="checkbox" name="vram" value="low" /> ≤8GB Low</label>
+              <label class="checkbox-pill"><input type="checkbox" name="vram" value="mid" checked /> 12GB Mid</label>
+              <label class="checkbox-pill"><input type="checkbox" name="vram" value="high" /> 16GB+ High</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Graphics APIs</label>
+            <div class="checkbox-row">
+              <label class="checkbox-pill"><input type="checkbox" name="api" value="vulkan" checked /> Vulkan</label>
+              <label class="checkbox-pill"><input type="checkbox" name="api" value="dx12" /> DX12</label>
+              <label class="checkbox-pill"><input type="checkbox" name="api" value="metal" /> Metal</label>
+              <label class="checkbox-pill"><input type="checkbox" name="api" value="opengl" /> OpenGL</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Platforms</label>
+            <div class="checkbox-row">
+              <label class="checkbox-pill"><input type="checkbox" name="platform" value="windows" checked /> Windows</label>
+              <label class="checkbox-pill"><input type="checkbox" name="platform" value="linux" checked /> Linux / SteamOS</label>
+              <label class="checkbox-pill"><input type="checkbox" name="platform" value="macos" /> macOS</label>
+            </div>
+          </div>
+
+          <div class="field field-full">
+            <label for="f-gpu-note">GPU Optimization Note (optional)</label>
+            <input id="f-gpu-note" type="text" placeholder="e.g. RDNA3 Wave64 shader cache / RTX Frame Gen / 8GB BC7 mipmap cap" />
+          </div>
+
+          <div class="field field-full">
+            <label for="f-desc">Short Description</label>
+            <input id="f-desc" type="text" placeholder="Concise technical summary of what this build/fork changes..." required />
+          </div>
+
+          <div class="field field-full">
+            <label for="f-notes">Curator Build Notes</label>
+            <textarea id="f-notes" placeholder="Driver versions, build flags, known caveats, or fork differences..."></textarea>
+          </div>
+
+          <div class="field-full" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary">Save Repository</button>
+            <label class="checkbox-pill">
+              <input type="checkbox" id="f-disable-demo" />
+              Mark registry as live (hide "Demo Data" banner)
+            </label>
+          </div>
+        </form>
+      </section>
+
+      <section id="import" class="admin-panel">
+        <h2>Bulk JSON Import (Discord Log LLM Digest Ready)</h2>
+        <p class="repo-desc">
+          Paste a JSON array of repositories extracted from your Discord chat log. Each item only needs <code>slug</code> (or <code>url</code>), <code>category</code>, <code>gpuVendors</code>, <code>vramTiers</code>, and optional <code>forkedFrom</code> / <code>buildNotes</code>. Running Manual Refresh afterward automatically resolves full multi-level GitHub fork chains.
+        </p>
+        <div class="field">
+          <label for="bulk-json-input">JSON Array Payload</label>
+          <textarea id="bulk-json-input" style="min-height: 160px;" placeholder='[
+  {
+    "slug": "owner/repo-name",
+    "category": "recomp",
+    "description": "Short summary",
+    "gpuVendors": ["amd", "nvidia"],
+    "vramTiers": ["low"],
+    "vramMinGb": 8,
+    "graphicsApis": ["vulkan"],
+    "platforms": ["windows", "linux"],
+    "status": "active",
+    "forkedFrom": "upstream-org/parent-repo",
+    "buildNotes": "Notes from Discord"
+  }
+]'></textarea>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+          <button type="button" id="bulk-import-btn" class="btn btn-primary">Import JSON Entries</button>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="bulk-replace-all" checked />
+            Replace all existing/demo entries
+          </label>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="bulk-disable-demo" checked />
+            Disable "Demo Data" banner
+          </label>
+        </div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Tracked Repositories (<span id="admin-repo-count" class="tabular-nums">0</span>)</h2>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Repository</th>
+                <th>Parent Fork</th>
+                <th>Category</th>
+                <th>GPU / VRAM</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-repo-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'repoball_admin_secret';
+    let adminSecret = sessionStorage.getItem(STORAGE_KEY) || '';
+    let currentRegistry: any = null;
+    let inspectedMeta: any = null;
+
+    const authGate = document.getElementById('auth-gate')!;
+    const workspace = document.getElementById('admin-workspace')!;
+    const loginForm = document.getElementById('login-form') as HTMLFormElement;
+    const secretInput = document.getElementById('admin-secret-input') as HTMLInputElement;
+    const authFeedback = document.getElementById('auth-feedback')!;
+    const globalStatus = document.getElementById('global-status')!;
+    const repoForm = document.getElementById('repo-form') as HTMLFormElement;
+    const tbody = document.getElementById('admin-repo-tbody')!;
+    const countEl = document.getElementById('admin-repo-count')!;
+
+    function showStatus(msg: string, type: 'info' | 'success' | 'error' = 'info') {
+      globalStatus.hidden = false;
+      globalStatus.textContent = msg;
+      globalStatus.className = `admin-status-msg ${type === 'success' ? 'is-success' : type === 'error' ? 'is-error' : ''}`;
+    }
+
+    async function apiFetch(url: string, options: RequestInit = {}) {
+      const headers = new Headers(options.headers || {});
+      headers.set('x-admin-secret', adminSecret);
+      if (options.body && !headers.has('Content-Type')) {
+        headers.set('Content-Type', 'application/json');
+      }
+      return fetch(url, { ...options, headers });
+    }
+
+    async function verifyAndLoad(secret: string) {
+      adminSecret = secret;
+      const res = await apiFetch('/api/admin/session', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok || !data.authenticated) {
+        authFeedback.textContent = data.error || 'Authentication failed.';
+        sessionStorage.removeItem(STORAGE_KEY);
+        return false;
+      }
+
+      sessionStorage.setItem(STORAGE_KEY, secret);
+      authGate.hidden = true;
+      workspace.hidden = false;
+      workspace.style.display = 'flex';
+      showStatus(
+        `Authenticated (${data.storageMode === 'github-api' ? 'GitHub Contents API persistence' : 'Local disk persistence'}).`,
+        'success',
+      );
+      await loadRepos();
+      return true;
+    }
+
+    async function loadRepos() {
+      const res = await apiFetch('/api/admin/repos');
+      if (!res.ok) return;
+      currentRegistry = await res.json();
+      renderTable();
+    }
+
+    function renderTable() {
+      if (!currentRegistry) return;
+      const repos = currentRegistry.repos || [];
+      countEl.textContent = String(repos.length);
+      tbody.innerHTML = '';
+
+      for (const r of repos) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="mono"><a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.slug}</a></td>
+          <td class="mono" style="color: var(--text-muted);">${r.forkedFrom || '— (root)'}</td>
+          <td><span class="pill pill-category">${r.category}</span></td>
+          <td>${(r.gpuVendors || []).join(', ').toUpperCase()} · ${(r.vramTiers || []).join('/')}</td>
+          <td><span class="pill pill-status-${r.status}">${r.status}</span></td>
+          <td>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-sm" data-edit="${r.slug}">Edit</button>
+              <button type="button" class="btn btn-sm btn-danger" data-delete="${r.slug}">Delete</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      tbody.querySelectorAll<HTMLButtonElement>('[data-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slug = btn.dataset.edit;
+          const target = currentRegistry.repos.find((x: any) => x.slug === slug);
+          if (target) populateForm(target);
+        });
+      });
+
+      tbody.querySelectorAll<HTMLButtonElement>('[data-delete]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const slug = btn.dataset.delete;
+          if (!slug || !confirm(`Remove ${slug} from Repoball?`)) return;
+          const res = await apiFetch('/api/admin/repos', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'delete', slug }),
+          });
+          const data = await res.json();
+          if (res.ok) {
+            currentRegistry = data.registry;
+            renderTable();
+            showStatus(`Removed ${slug} (${data.mode}).`, 'success');
+          } else {
+            showStatus(data.error || 'Delete failed.', 'error');
+          }
+        });
+      });
+    }
+
+    function setChecked(name: string, values: string[]) {
+      const set = new Set(values || []);
+      document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`).forEach((el) => {
+        el.checked = set.has(el.value);
+      });
+    }
+
+    function getChecked(name: string): string[] {
+      return Array.from(document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)).map(
+        (el) => el.value,
+      );
+    }
+
+    function populateForm(r: any) {
+      (document.getElementById('f-slug') as HTMLInputElement).value = r.slug || '';
+      (document.getElementById('f-category') as HTMLSelectElement).value = r.category || 'recomp';
+      (document.getElementById('f-status') as HTMLSelectElement).value = r.status || 'active';
+      (document.getElementById('f-forked-from') as HTMLInputElement).value = r.forkedFrom || '';
+      (document.getElementById('f-vram-gb') as HTMLInputElement).value = r.vramMinGb ?? '';
+      (document.getElementById('f-gpu-note') as HTMLInputElement).value = r.gpuNote || '';
+      (document.getElementById('f-desc') as HTMLInputElement).value = r.description || '';
+      (document.getElementById('f-notes') as HTMLTextAreaElement).value = r.buildNotes || '';
+      setChecked('gpu', r.gpuVendors);
+      setChecked('vram', r.vramTiers);
+      setChecked('api', r.graphicsApis);
+      setChecked('platform', r.platforms);
+      inspectedMeta = {
+        stars: r.stars,
+        forksCount: r.forksCount,
+        defaultBranch: r.defaultBranch,
+        language: r.language,
+        pushedAt: r.pushedAt,
+        ancestryChain: r.ancestryChain,
+      };
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authFeedback.textContent = 'Checking...';
+      await verifyAndLoad(secretInput.value.trim());
+    });
+
+    document.getElementById('logout-btn')?.addEventListener('click', () => {
+      sessionStorage.removeItem(STORAGE_KEY);
+      adminSecret = '';
+      workspace.hidden = true;
+      workspace.style.display = 'none';
+      authGate.hidden = false;
+      secretInput.value = '';
+    });
+
+    document.getElementById('inspect-btn')?.addEventListener('click', async () => {
+      const input = (document.getElementById('f-slug') as HTMLInputElement).value.trim();
+      if (!input) return;
+      showStatus(`Inspecting GitHub fork chain for ${input}...`, 'info');
+      const res = await apiFetch('/api/admin/inspect', {
+        method: 'POST',
+        body: JSON.stringify({ input }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showStatus(data.error || 'GitHub inspection failed.', 'error');
+        return;
+      }
+      const info = data.inspected;
+      inspectedMeta = info;
+      (document.getElementById('f-slug') as HTMLInputElement).value = info.slug;
+      (document.getElementById('f-forked-from') as HTMLInputElement).value = info.forkedFrom || '';
+      if (info.description) {
+        (document.getElementById('f-desc') as HTMLInputElement).value = info.description;
+      }
+      if (info.archivedOnGithub) {
+        (document.getElementById('f-status') as HTMLSelectElement).value = 'archived';
+      }
+      const chainText =
+        info.ancestryChain && info.ancestryChain.length > 0
+          ? `Full chain: ${info.ancestryChain.join(' → ')} → ${info.slug}`
+          : 'Original upstream root (not a fork).';
+      showStatus(`Inspected ${info.slug} (★ ${info.stars}). ${chainText}`, 'success');
+    });
+
+    repoForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const vramGbRaw = (document.getElementById('f-vram-gb') as HTMLInputElement).value.trim();
+      const payload = {
+        action: 'upsert',
+        disableDemoMode: (document.getElementById('f-disable-demo') as HTMLInputElement).checked,
+        repo: {
+          ...(inspectedMeta || {}),
+          slug: (document.getElementById('f-slug') as HTMLInputElement).value.trim(),
+          category: (document.getElementById('f-category') as HTMLSelectElement).value,
+          status: (document.getElementById('f-status') as HTMLSelectElement).value,
+          forkedFrom: (document.getElementById('f-forked-from') as HTMLInputElement).value.trim() || null,
+          vramMinGb: vramGbRaw ? Number(vramGbRaw) : null,
+          gpuVendors: getChecked('gpu'),
+          vramTiers: getChecked('vram'),
+          graphicsApis: getChecked('api'),
+          platforms: getChecked('platform'),
+          gpuNote: (document.getElementById('f-gpu-note') as HTMLInputElement).value.trim(),
+          description: (document.getElementById('f-desc') as HTMLInputElement).value.trim(),
+          buildNotes: (document.getElementById('f-notes') as HTMLTextAreaElement).value.trim(),
+          synthetic: false,
+        },
+      };
+
+      const res = await apiFetch('/api/admin/repos', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        currentRegistry = data.registry;
+        inspectedMeta = null;
+        repoForm.reset();
+        renderTable();
+        showStatus(`Saved ${data.repo.slug} via ${data.mode}.`, 'success');
+      } else {
+        showStatus(data.error || 'Save failed.', 'error');
+      }
+    });
+
+    document.getElementById('bulk-import-btn')?.addEventListener('click', async () => {
+      const raw = (document.getElementById('bulk-json-input') as HTMLTextAreaElement).value.trim();
+      if (!raw) return;
+      let parsed: any;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (err) {
+        showStatus('Invalid JSON syntax in bulk import box.', 'error');
+        return;
+      }
+      const repos = Array.isArray(parsed) ? parsed : parsed?.repos;
+      if (!Array.isArray(repos)) {
+        showStatus('JSON must be an array of repo objects or an object with a "repos" array.', 'error');
+        return;
+      }
+
+      const res = await apiFetch('/api/admin/repos', {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'bulk-import',
+          repos,
+          replaceAll: (document.getElementById('bulk-replace-all') as HTMLInputElement).checked,
+          disableDemoMode: (document.getElementById('bulk-disable-demo') as HTMLInputElement).checked,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        currentRegistry = data.registry;
+        renderTable();
+        showStatus(
+          `Imported ${data.imported} repositories (${data.skipped} skipped) via ${data.mode}.`,
+          'success',
+        );
+      } else {
+        showStatus(data.error || 'Bulk import failed.', 'error');
+      }
+    });
+
+    document.getElementById('manual-refresh-btn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('manual-refresh-btn') as HTMLButtonElement;
+      btn.disabled = true;
+      showStatus('Triggering manual GitHub fork-lineage sync...', 'info');
+      try {
+        const res = await apiFetch('/api/admin/refresh', { method: 'POST' });
+        const data = await res.json();
+        if (res.ok) {
+          showStatus(data.message || 'Sync triggered successfully.', 'success');
+          await loadRepos();
+        } else {
+          showStatus(data.error || 'Manual sync failed.', 'error');
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('export-json-btn')?.addEventListener('click', () => {
+      if (!currentRegistry) return;
+      const blob = new Blob([JSON.stringify(currentRegistry, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'registry.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    if (adminSecret) {
+      verifyAndLoad(adminSecret);
+    }
+  </script>
+</BaseLayout>

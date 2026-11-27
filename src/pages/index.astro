@@ -1,0 +1,1124 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadStaticRegistry } from '../lib/registry';
+import { buildForkFamilies, formatRelativeTime, formatStars } from '../lib/lineage';
+import {
+  API_LABELS,
+  CATEGORY_LABELS,
+  CATEGORY_SHORT_LABELS,
+  GPU_LABELS,
+  STATUS_LABELS,
+  VRAM_LABELS,
+  VRAM_SHORT_LABELS,
+  type CommunityVerdict,
+  type RepoCategory,
+  type ResolvedRepoNode,
+} from '../lib/types';
+
+const VERDICT_LABELS: Record<CommunityVerdict, string> = {
+  recommended: 'Community Recommended',
+  mixed: 'Mixed Reports',
+  caution: 'Community Caution',
+  unverified: 'Unverified',
+};
+
+const registry = loadStaticRegistry();
+const { families, allNodes } = buildForkFamilies(registry.repos);
+
+const totalRepos = allNodes.length;
+const totalRoots = families.length;
+const totalForks = totalRepos - totalRoots;
+
+const categoryOrder: RepoCategory[] = ['recomp', 'translation', 'xbox-emu', 'ps5-emu', 'tools'];
+const categoryCounts: Record<string, number> = { all: totalRepos };
+for (const cat of categoryOrder) {
+  categoryCounts[cat] = allNodes.filter((n) => n.repo.category === cat).length;
+}
+
+const syncAge = formatRelativeTime(registry.meta.lastSyncedAt);
+
+// Helper to compute vertical continuation rails for each flattened descendant row
+interface RenderedBranchRow {
+  node: ResolvedRepoNode;
+  ancestorHasMore: boolean[];
+  hasNextSibling: boolean;
+}
+
+function flattenBranches(root: ResolvedRepoNode): RenderedBranchRow[] {
+  const out: RenderedBranchRow[] = [];
+  function walk(parent: ResolvedRepoNode, ancestorHasMore: boolean[]) {
+    const kids = parent.children;
+    kids.forEach((child, idx) => {
+      const hasNextSibling = idx < kids.length - 1;
+      out.push({
+        node: child,
+        ancestorHasMore: [...ancestorHasMore],
+        hasNextSibling,
+      });
+      if (child.children.length > 0) {
+        walk(child, [...ancestorHasMore, hasNextSibling]);
+      }
+    });
+  }
+  walk(root, []);
+  return out;
+}
+
+function gpuBadgeLabel(vendors: string[], vendor: string): string {
+  if (vendors.length === 1 && vendor === 'amd') return 'AMD Only';
+  if (vendors.length === 1 && vendor === 'nvidia') return 'NVIDIA Only';
+  if (vendors.length === 1 && vendor === 'intel') return 'Intel Only';
+  return GPU_LABELS[vendor as keyof typeof GPU_LABELS] || vendor.toUpperCase();
+}
+
+function primaryVramBadge(tiers: string[], minGb?: number | null): { tier: string; label: string } {
+  if (tiers.includes('low')) {
+    return { tier: 'low', label: minGb && minGb < 8 ? `${minGb}GB Low VRAM` : '8GB Low VRAM' };
+  }
+  if (tiers.includes('mid')) {
+    return { tier: 'mid', label: minGb ? `${minGb}GB Mid` : '12GB Mid' };
+  }
+  if (tiers.includes('high')) {
+    return { tier: 'high', label: minGb && minGb > 16 ? `${minGb}GB+ High` : '16GB+ High' };
+  }
+  return { tier: 'unknown', label: VRAM_SHORT_LABELS.unknown };
+}
+
+function formatForkPathShort(ancestors: string[]): string {
+  // Reverse order for immediate-first readability: immediateParent -> grandparent -> root
+  return [...ancestors].reverse().join(' → ');
+}
+---
+
+<BaseLayout title="Repoball — GTA VI Recomp & Emulator Fork Index">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" id="repoball-logo-trigger" class="brand" aria-label="Repoball home">
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <circle cx="20" cy="20" r="16.5" stroke="currentColor" stroke-width="1.4" opacity="0.9" />
+          <polygon points="20,4.5 34,12.5 34,27.5 20,35.5 6,27.5 6,12.5" stroke="currentColor" stroke-width="1.2" opacity="0.65" />
+          <path d="M20 4.5 L20 20 M34 12.5 L20 20 M34 27.5 L20 20 M20 35.5 L20 20 M6 27.5 L20 20 M6 12.5 L20 20" stroke="currentColor" stroke-width="1" opacity="0.45" />
+          <circle cx="20" cy="20" r="2.6" fill="#58a6ff" />
+          <circle cx="20" cy="4.5" r="1.8" fill="currentColor" />
+          <circle cx="34" cy="12.5" r="1.8" fill="currentColor" />
+          <circle cx="34" cy="27.5" r="1.8" fill="currentColor" />
+          <circle cx="20" cy="35.5" r="1.8" fill="currentColor" />
+          <circle cx="6" cy="27.5" r="1.8" fill="currentColor" />
+          <circle cx="6" cy="12.5" r="1.8" fill="currentColor" />
+        </svg>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-name">Repoball</span>
+          </div>
+          <div class="brand-sub-row">
+            <span class="brand-subtitle">GTA VI Recomp &amp; Emulator Index</span>
+            {registry.meta.demoMode && <span class="demo-pill">Demo Data</span>}
+          </div>
+        </div>
+      </a>
+
+      <div class="topbar-search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          id="repo-search"
+          class="search-input"
+          type="search"
+          placeholder="Filter repositories, forks, or GPU notes..."
+          aria-label="Filter repositories, forks, or GPU notes"
+          autocomplete="off"
+        />
+        <kbd class="search-kbd" aria-hidden="true">/</kbd>
+      </div>
+
+      <div class="topbar-actions">
+        <div
+          class="sync-pill tabular-nums"
+          id="sync-status-pill"
+          title={`Last GitHub sync: ${registry.meta.lastSyncedAt} (auto-refreshes every ${registry.meta.syncCadenceMinutes} minutes via GitHub Actions)`}
+          data-synced-at={registry.meta.lastSyncedAt}
+          data-cadence={registry.meta.syncCadenceMinutes}
+        >
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="sync-age-label">Synced {syncAge}</span>
+          <span class="sync-cadence-text">· {registry.meta.syncCadenceMinutes}m</span>
+        </div>
+        <a href="/admin" class="btn">Admin</a>
+      </div>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <main class="workspace">
+    <aside id="filter-sidebar" class="sidebar" aria-label="Repository hardware and lineage filters">
+      <div class="sidebar-mobile-header">
+        <span class="facet-title">Filter Repositories</span>
+        <button type="button" id="close-sidebar-btn" class="btn btn-sm">Done</button>
+      </div>
+
+      <section class="facet-group" aria-labelledby="facet-category-title">
+        <h2 id="facet-category-title" class="facet-title">Category</h2>
+        <div class="facet-list" role="radiogroup" aria-labelledby="facet-category-title">
+          <button
+            type="button"
+            class="facet-check-row"
+            data-filter-category="all"
+            role="radio"
+            aria-checked="true"
+          >
+            <span class="facet-check-left">
+              <span class="facet-box" aria-hidden="true">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+              </span>
+              <span>All</span>
+            </span>
+            <span class="facet-count" data-count-category="all">({categoryCounts.all})</span>
+          </button>
+          {categoryOrder.map((cat) => (
+            categoryCounts[cat] > 0 && (
+              <button
+                type="button"
+                class="facet-check-row"
+                data-filter-category={cat}
+                role="radio"
+                aria-checked="false"
+              >
+                <span class="facet-check-left">
+                  <span class="facet-box" aria-hidden="true">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                  </span>
+                  <span>{CATEGORY_LABELS[cat]}</span>
+                </span>
+                <span class="facet-count" data-count-category={cat}>({categoryCounts[cat]})</span>
+              </button>
+            )
+          ))}
+        </div>
+      </section>
+
+      <section class="facet-group" aria-labelledby="facet-gpu-title">
+        <h2 id="facet-gpu-title" class="facet-title">GPU Target</h2>
+        <div class="gpu-toggle-grid">
+          {(['amd', 'nvidia', 'intel'] as const).map((gpu) => (
+            <button
+              type="button"
+              class="gpu-toggle"
+              data-gpu={gpu}
+              aria-pressed="false"
+            >
+              <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span>{GPU_LABELS[gpu]}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section class="facet-group" aria-labelledby="facet-vram-title">
+        <h2 id="facet-vram-title" class="facet-title">VRAM Budget</h2>
+        <div class="vram-toggle-wrap">
+          {(['low', 'mid', 'high'] as const).map((tier) => (
+            <button
+              type="button"
+              class="vram-toggle"
+              data-vram={tier}
+              aria-pressed="false"
+            >
+              {VRAM_LABELS[tier]}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section class="facet-group" aria-labelledby="facet-lineage-title">
+        <h2 id="facet-lineage-title" class="facet-title">Fork Lineage</h2>
+        <div class="facet-list" role="radiogroup" aria-labelledby="facet-lineage-title">
+          {[
+            { id: 'all', label: 'All Repos' },
+            { id: 'roots', label: 'Upstream Roots Only' },
+            { id: 'forks', label: 'Forks & Nested Forks' },
+            { id: 'deep', label: 'Nested Forks Only (L2+)' },
+          ].map((opt) => (
+            <button
+              type="button"
+              class="facet-check-row"
+              data-filter-lineage={opt.id}
+              role="radio"
+              aria-checked={opt.id === 'all' ? 'true' : 'false'}
+            >
+              <span class="facet-check-left">
+                <span class="facet-box is-radio" aria-hidden="true">
+                  <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7" /></svg>
+                </span>
+                <span>{opt.label}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section class="facet-group" aria-labelledby="facet-status-title">
+        <h2 id="facet-status-title" class="facet-title">Build Status</h2>
+        <div class="facet-list">
+          {[
+            { id: 'active', label: 'Active', checked: true },
+            { id: 'experimental', label: 'Experimental', checked: true },
+            { id: 'archived', label: 'Show Archived', checked: true },
+            { id: 'broken', label: 'Show Broken', checked: false },
+          ].map((st) => (
+            <button
+              type="button"
+              class="facet-check-row"
+              data-filter-status={st.id}
+              aria-pressed={st.checked ? 'true' : 'false'}
+            >
+              <span class="facet-check-left">
+                <span class="facet-box" aria-hidden="true">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                </span>
+                <span>{st.label}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <div class="sidebar-footnote">
+        Static CDN directory · {totalRoots} upstream roots &amp; {totalForks} tracked forks. Auto-syncs GitHub metadata every {registry.meta.syncCadenceMinutes}m.
+      </div>
+    </aside>
+
+    <section class="stream" aria-label="Repository fork families">
+      <div class="stream-header">
+        <div class="stream-summary-left">
+          <button type="button" id="open-sidebar-btn" class="btn btn-sm mobile-filter-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" />
+              <line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" />
+              <line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" />
+            </svg>
+            Filters
+          </button>
+          <span id="stream-summary-text" class="stream-count tabular-nums">
+            Showing {totalRepos} repositories across {totalRoots} fork families
+          </span>
+          <div id="active-filter-chips" class="active-chips" aria-live="polite"></div>
+        </div>
+
+        <div class="stream-controls">
+          <label for="sort-select" class="sr-only">Sort fork families</label>
+          <select id="sort-select" class="sort-select">
+            <option value="stars">Sort: Most Stars</option>
+            <option value="updated">Sort: Recently Updated</option>
+            <option value="forks">Sort: Most Forks</option>
+            <option value="name">Sort: A–Z</option>
+          </select>
+        </div>
+      </div>
+
+      {registry.meta.demoMode && (
+        <div class="demo-banner" role="note">
+          <span>
+            <strong>Demo Registry:</strong> Synthetic GTA VI entries showing multi-level fork trees (L0 → L3) &amp; GPU/VRAM filters.
+          </span>
+          <a href="/admin#import" class="btn btn-sm">Import Real Repos</a>
+        </div>
+      )}
+
+      <div id="families-list" class="families-list">
+        {families.map((family) => {
+          const root = family.root;
+          const rootVram = primaryVramBadge(root.repo.vramTiers, root.repo.vramMinGb);
+          const branches = flattenBranches(root);
+          const latestFamilyPush = Math.max(
+            Date.parse(root.repo.pushedAt) || 0,
+            ...branches.map((b) => Date.parse(b.node.repo.pushedAt) || 0),
+          );
+          const totalFamilyStars =
+            root.repo.stars + branches.reduce((acc, b) => acc + b.node.repo.stars, 0);
+
+          return (
+            <article
+              class="family-card"
+              data-family-root={root.repo.slug.toLowerCase()}
+              data-sort-stars={totalFamilyStars}
+              data-sort-updated={latestFamilyPush}
+              data-sort-forks={branches.length}
+              data-sort-name={root.repo.slug.toLowerCase()}
+            >
+              <div
+                class="root-section"
+                data-repo-row
+                data-slug={root.repo.slug.toLowerCase()}
+                data-parent=""
+                data-ancestors=""
+                data-depth="0"
+                data-category={root.repo.category}
+                data-gpus={root.repo.gpuVendors.join(',')}
+                data-vrams={root.repo.vramTiers.join(',')}
+                data-status={root.repo.status}
+                data-search={`${root.repo.slug} ${root.repo.description} ${root.repo.gpuNote || ''} ${root.repo.buildNotes || ''} ${root.repo.communityNotes || ''} ${root.repo.graphicsApis.join(' ')}`.toLowerCase()}
+              >
+                <div class="root-top-row">
+                  <div class="repo-identity">
+                    <a
+                      href={root.repo.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="repo-slug-link"
+                    >
+                      {root.repo.slug}
+                    </a>
+                    <span class="pill pill-root">UPSTREAM ROOT</span>
+                    <span class="pill pill-category">
+                      {CATEGORY_SHORT_LABELS[root.repo.category]}
+                    </span>
+                    <span class="pill pill-context" data-context-badge hidden>
+                      upstream context
+                    </span>
+                  </div>
+
+                  <div class="repo-badges-right">
+                    <span class="star-stat" title={`${root.repo.stars.toLocaleString()} GitHub stars`}>
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z" />
+                      </svg>
+                      {formatStars(root.repo.stars)}
+                    </span>
+
+                    {root.repo.gpuVendors.map((gpu) => (
+                      <span class={`pill pill-gpu-${gpu}`}>
+                        {gpuBadgeLabel(root.repo.gpuVendors, gpu)}
+                      </span>
+                    ))}
+
+                    <span class={`pill pill-vram-${rootVram.tier}`}>
+                      {rootVram.label}
+                    </span>
+
+                    {root.repo.graphicsApis.map((api) => (
+                      <span class="pill pill-api">{API_LABELS[api]}</span>
+                    ))}
+
+                    <a
+                      href={root.repo.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="gh-link-btn"
+                      aria-label={`Open ${root.repo.slug} on GitHub`}
+                    >
+                      <span>GitHub</span>
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M7 17 17 7" /><path d="M7 7h10v10" />
+                      </svg>
+                    </a>
+                  </div>
+                </div>
+
+                <p class="repo-desc">{root.repo.description}</p>
+
+                <div class="root-meta-footer">
+                  <div class="root-meta-left">
+                    <span class={`pill pill-status-${root.repo.status}`}>
+                      {STATUS_LABELS[root.repo.status]}
+                    </span>
+                    {root.repo.gpuNote && <span>{root.repo.gpuNote}</span>}
+                    <span class="age-stat">Updated {formatRelativeTime(root.repo.pushedAt)}</span>
+                    {branches.length > 0 && (
+                      <span class="tabular-nums">
+                        {branches.length} tracked {branches.length === 1 ? 'fork' : 'forks'}
+                        {family.maxDepth > 1 ? ` (up to L${family.maxDepth} nested)` : ''}
+                      </span>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    class="details-toggle"
+                    data-toggle-drawer={`drawer-${root.repo.slug.replace(/[^a-zA-Z0-9]/g, '-')}`}
+                    aria-expanded="false"
+                  >
+                    <span>Specs &amp; Lineage</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div
+                  id={`drawer-${root.repo.slug.replace(/[^a-zA-Z0-9]/g, '-')}`}
+                  class="details-drawer"
+                  hidden
+                >
+                  <div class="lineage-chain-box">
+                    <span class="lineage-step is-current">
+                      <span class="lineage-step-tag">ROOT</span>
+                      <span>{root.repo.slug}</span>
+                    </span>
+                    {branches.length > 0 && (
+                      <span class="lineage-arrow">
+                        → {branches.length} downstream {branches.length === 1 ? 'fork' : 'forks'} (max depth L{family.maxDepth})
+                      </span>
+                    )}
+                  </div>
+                  <div class="details-grid">
+                    <div class="detail-kv">
+                      <span class="detail-k">GPU Targeting</span>
+                      <span class="detail-v">{root.repo.gpuNote || root.repo.gpuVendors.map((g) => GPU_LABELS[g]).join(' · ')}</span>
+                    </div>
+                    <div class="detail-kv">
+                      <span class="detail-k">VRAM Profile</span>
+                      <span class="detail-v">
+                        {root.repo.vramMinGb ? `${root.repo.vramMinGb} GB min · ` : ''}
+                        {root.repo.vramTiers.map((t) => VRAM_LABELS[t]).join(', ')}
+                      </span>
+                    </div>
+                    <div class="detail-kv">
+                      <span class="detail-k">Platforms &amp; APIs</span>
+                      <span class="detail-v">
+                        {root.repo.platforms.join(', ')} · {root.repo.graphicsApis.map((a) => API_LABELS[a]).join(' / ')}
+                      </span>
+                    </div>
+                    <div class="detail-kv">
+                      <span class="detail-k">Branch / Release</span>
+                      <span class="detail-v mono">
+                        {root.repo.defaultBranch || 'main'}{root.repo.latestRelease ? ` · ${root.repo.latestRelease}` : ''}
+                      </span>
+                    </div>
+                  </div>
+                  {root.repo.buildNotes && <p class="detail-notes">{root.repo.buildNotes}</p>}
+                  {(root.repo.communityVerdict || root.repo.communityNotes) && (
+                    <p class="detail-notes">
+                      <strong>
+                        Discord Perception{root.repo.communityVerdict ? ` (${VERDICT_LABELS[root.repo.communityVerdict]})` : ''}
+                        {root.repo.mentionCount ? ` · ${root.repo.mentionCount} mentions` : ''}:
+                      </strong>{' '}
+                      {root.repo.communityNotes || 'Tagged from community discussion.'}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {branches.length > 0 && (
+                <div class="fork-branches" role="list" aria-label={`Forks of ${root.repo.slug}`}>
+                  {branches.map(({ node, ancestorHasMore, hasNextSibling }) => {
+                    const vram = primaryVramBadge(node.repo.vramTiers, node.repo.vramMinGb);
+                    const drawerId = `drawer-${node.repo.slug.replace(/[^a-zA-Z0-9]/g, '-')}`;
+                    const isArchived = node.repo.status === 'archived' || node.repo.status === 'broken';
+
+                    return (
+                      <div
+                        class="fork-row-wrap"
+                        role="listitem"
+                        data-repo-row
+                        data-slug={node.repo.slug.toLowerCase()}
+                        data-parent={(node.parentSlug || '').toLowerCase()}
+                        data-ancestors={node.ancestors.map((a) => a.toLowerCase()).join(',')}
+                        data-depth={node.depth}
+                        data-category={node.repo.category}
+                        data-gpus={node.repo.gpuVendors.join(',')}
+                        data-vrams={node.repo.vramTiers.join(',')}
+                        data-status={node.repo.status}
+                        data-search={`${node.repo.slug} ${node.ancestors.join(' ')} ${node.repo.description} ${node.repo.gpuNote || ''} ${node.repo.buildNotes || ''} ${node.repo.communityNotes || ''} ${node.repo.graphicsApis.join(' ')}`.toLowerCase()}
+                      >
+                        <div class={`fork-row ${isArchived ? 'is-archived' : ''}`}>
+                          <div class="fork-left">
+                            <div class="tree-gutter" aria-hidden="true">
+                              {ancestorHasMore.map((hasLine) => (
+                                <span class={`tree-rail-segment ${hasLine ? 'has-line' : ''}`} />
+                              ))}
+                              <span class={`tree-elbow ${hasNextSibling ? 'has-next-sibling' : ''}`} />
+                            </div>
+
+                            <div class="fork-main-info">
+                              <div class="fork-title-line">
+                                <a
+                                  href={node.repo.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  class="fork-slug-link"
+                                >
+                                  {node.repo.slug}
+                                </a>
+                                <span
+                                  class="pill pill-depth"
+                                  title={
+                                    node.depth === 1
+                                      ? 'Direct fork of upstream root'
+                                      : `Nested fork — ${node.depth} levels deep from ${node.rootSlug}`
+                                  }
+                                >
+                                  {node.depth === 1 ? 'L1 FORK' : `L${node.depth} NESTED`}
+                                </span>
+                                <span class="pill pill-context" data-context-badge hidden>
+                                  parent context
+                                </span>
+                              </div>
+
+                              <div class="fork-ancestry-sub">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                  <circle cx="12" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><circle cx="18" cy="6" r="3" />
+                                  <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" /><path d="M12 12v3" />
+                                </svg>
+                                <span>Fork of</span>
+                                <code>{formatForkPathShort(node.ancestors)}</code>
+                                <button
+                                  type="button"
+                                  class="details-toggle"
+                                  data-toggle-drawer={drawerId}
+                                  aria-expanded="false"
+                                >
+                                  Details
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="fork-right">
+                            {node.repo.gpuVendors.map((gpu) => (
+                              <span class={`pill pill-gpu-${gpu}`}>
+                                {gpuBadgeLabel(node.repo.gpuVendors, gpu)}
+                              </span>
+                            ))}
+
+                            <span class={`pill pill-vram-${vram.tier}`}>
+                              {vram.label}
+                            </span>
+
+                            <span class="pill pill-api">
+                              {node.repo.graphicsApis.map((a) => API_LABELS[a]).join('/')}
+                            </span>
+
+                            <span class={`pill pill-status-${node.repo.status}`}>
+                              {STATUS_LABELS[node.repo.status]}
+                            </span>
+
+                            <span class="star-stat" title={`${node.repo.stars.toLocaleString()} GitHub stars`}>
+                              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z" />
+                              </svg>
+                              {formatStars(node.repo.stars)}
+                            </span>
+
+                            <span class="age-stat">{formatRelativeTime(node.repo.pushedAt)}</span>
+
+                            <a
+                              href={node.repo.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="gh-link-btn"
+                              aria-label={`Open ${node.repo.slug} on GitHub`}
+                            >
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M7 17 17 7" /><path d="M7 7h10v10" />
+                              </svg>
+                            </a>
+                          </div>
+                        </div>
+
+                        <div
+                          id={drawerId}
+                          class="details-drawer"
+                          style={`margin-left: ${Math.min(node.depth * 26, 78)}px;`}
+                          hidden
+                        >
+                          <div class="lineage-chain-box" aria-label="Full fork ancestry chain">
+                            {node.ancestors.map((anc, idx) => (
+                              <>
+                                <a
+                                  href={`https://github.com/${anc}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  class="lineage-step"
+                                >
+                                  <span class="lineage-step-tag">{idx === 0 ? 'ROOT' : `L${idx}`}</span>
+                                  <span>{anc}</span>
+                                </a>
+                                <span class="lineage-arrow" aria-hidden="true">→</span>
+                              </>
+                            ))}
+                            <span class="lineage-step is-current">
+                              <span class="lineage-step-tag">L{node.depth} CURRENT</span>
+                              <span>{node.repo.slug}</span>
+                            </span>
+                          </div>
+
+                          <p class="repo-desc">{node.repo.description}</p>
+
+                          <div class="details-grid">
+                            <div class="detail-kv">
+                              <span class="detail-k">GPU Targeting</span>
+                              <span class="detail-v">{node.repo.gpuNote || node.repo.gpuVendors.map((g) => GPU_LABELS[g]).join(' · ')}</span>
+                            </div>
+                            <div class="detail-kv">
+                              <span class="detail-k">VRAM Profile</span>
+                              <span class="detail-v">
+                                {node.repo.vramMinGb ? `${node.repo.vramMinGb} GB min · ` : ''}
+                                {node.repo.vramTiers.map((t) => VRAM_LABELS[t]).join(', ')}
+                              </span>
+                            </div>
+                            <div class="detail-kv">
+                              <span class="detail-k">Platforms &amp; APIs</span>
+                              <span class="detail-v">
+                                {node.repo.platforms.join(', ')} · {node.repo.graphicsApis.map((a) => API_LABELS[a]).join(' / ')}
+                              </span>
+                            </div>
+                            <div class="detail-kv">
+                              <span class="detail-k">Branch / Release</span>
+                              <span class="detail-v mono">
+                                {node.repo.defaultBranch || 'main'}{node.repo.latestRelease ? ` · ${node.repo.latestRelease}` : ''}
+                              </span>
+                            </div>
+                          </div>
+
+                          {node.repo.buildNotes && <p class="detail-notes">{node.repo.buildNotes}</p>}
+                          {(node.repo.communityVerdict || node.repo.communityNotes) && (
+                            <p class="detail-notes">
+                              <strong>
+                                Discord Perception{node.repo.communityVerdict ? ` (${VERDICT_LABELS[node.repo.communityVerdict]})` : ''}
+                                {node.repo.mentionCount ? ` · ${node.repo.mentionCount} mentions` : ''}:
+                              </strong>{' '}
+                              {node.repo.communityNotes || 'Tagged from community discussion.'}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <h2>No repositories match these hardware filters</h2>
+        <p>
+          Try broadening your VRAM budget, toggling another GPU vendor, or clearing the search query to restore matching fork families.
+        </p>
+        <button type="button" id="empty-reset-btn" class="btn btn-primary">Reset All Filters</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>
+      Repoball — GTA VI PC Recompilation, Translation &amp; Console Emulator Fork Registry.
+    </span>
+    <span>
+      Hosted statically on Vercel Edge CDN · 30m GitHub Actions fork-lineage sync · <a href="/admin">Admin Console</a>
+    </span>
+  </footer>
+
+  <dialog id="common-ball-dialog" class="easter-dialog" aria-label="It's Common Ball">
+    <div class="easter-dialog-card">
+      <div class="easter-dialog-bar">
+        <span class="mono" style="font-size: 0.78rem; color: var(--text-secondary);">repoball://common-ball</span>
+        <button type="button" id="close-easter-btn" class="btn btn-sm" aria-label="Close">Close</button>
+      </div>
+      <img
+        id="common-ball-img"
+        data-src="/images/common-ball.webp"
+        alt="IT'S COMMON BALL"
+        class="easter-dialog-img"
+        decoding="async"
+      />
+    </div>
+  </dialog>
+
+  <script>
+    const state = {
+      query: '',
+      category: 'all',
+      gpus: new Set<string>(),
+      vrams: new Set<string>(),
+      lineage: 'all',
+      statuses: new Set<string>(['active', 'experimental', 'archived']),
+      sort: 'stars',
+    };
+
+    const searchInput = document.getElementById('repo-search') as HTMLInputElement | null;
+    const sortSelect = document.getElementById('sort-select') as HTMLSelectElement | null;
+    const familiesList = document.getElementById('families-list') as HTMLElement | null;
+    const summaryText = document.getElementById('stream-summary-text') as HTMLElement | null;
+    const chipsContainer = document.getElementById('active-filter-chips') as HTMLElement | null;
+    const emptyState = document.getElementById('empty-state') as HTMLElement | null;
+    const emptyResetBtn = document.getElementById('empty-reset-btn') as HTMLButtonElement | null;
+
+    const sidebar = document.getElementById('filter-sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    const openSidebarBtn = document.getElementById('open-sidebar-btn');
+    const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+    function setSidebarOpen(open: boolean) {
+      sidebar?.classList.toggle('is-open', open);
+      backdrop?.classList.toggle('is-open', open);
+    }
+
+    openSidebarBtn?.addEventListener('click', () => setSidebarOpen(true));
+    closeSidebarBtn?.addEventListener('click', () => setSidebarOpen(false));
+    backdrop?.addEventListener('click', () => setSidebarOpen(false));
+
+    // Keyboard shortcut "/" focuses search
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement !== searchInput && !(document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement)) {
+        e.preventDefault();
+        searchInput?.focus();
+      } else if (e.key === 'Escape') {
+        setSidebarOpen(false);
+      }
+    });
+
+    // Relative sync timer refresh on client
+    const syncPill = document.getElementById('sync-status-pill');
+    const syncAgeLabel = document.getElementById('sync-age-label');
+    if (syncPill && syncAgeLabel) {
+      const iso = syncPill.getAttribute('data-synced-at');
+      if (iso) {
+        const ts = Date.parse(iso);
+        if (!Number.isNaN(ts)) {
+          const diffMin = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+          if (diffMin < 1) syncAgeLabel.textContent = 'Synced just now';
+          else if (diffMin < 60) syncAgeLabel.textContent = `Synced ${diffMin}m ago`;
+          else if (diffMin < 1440) syncAgeLabel.textContent = `Synced ${Math.floor(diffMin / 60)}h ago`;
+          else syncAgeLabel.textContent = `Synced ${Math.floor(diffMin / 1440)}d ago`;
+        }
+      }
+    }
+
+    // Drawer toggles
+    document.querySelectorAll<HTMLButtonElement>('[data-toggle-drawer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-toggle-drawer');
+        if (!targetId) return;
+        const drawer = document.getElementById(targetId);
+        if (!drawer) return;
+        const nextOpen = drawer.hidden;
+        drawer.hidden = !nextOpen;
+        btn.setAttribute('aria-expanded', String(nextOpen));
+      });
+    });
+
+    function rowMatchesDirect(el: HTMLElement): boolean {
+      const category = el.dataset.category || '';
+      const gpus = (el.dataset.gpus || '').split(',').filter(Boolean);
+      const vrams = (el.dataset.vrams || '').split(',').filter(Boolean);
+      const status = el.dataset.status || 'active';
+      const depth = Number(el.dataset.depth || '0');
+      const searchHaystack = el.dataset.search || '';
+
+      if (state.category !== 'all' && category !== state.category) return false;
+      if (state.gpus.size > 0 && !gpus.some((g) => state.gpus.has(g))) return false;
+      if (state.vrams.size > 0 && !vrams.some((v) => state.vrams.has(v))) return false;
+
+      if (state.lineage === 'roots' && depth !== 0) return false;
+      if (state.lineage === 'forks' && depth === 0) return false;
+      if (state.lineage === 'deep' && depth < 2) return false;
+
+      if (state.statuses.size > 0 && !state.statuses.has(status)) return false;
+
+      if (state.query) {
+        const tokens = state.query.toLowerCase().split(/\s+/).filter(Boolean);
+        for (const t of tokens) {
+          if (!searchHaystack.includes(t)) return false;
+        }
+      }
+
+      return true;
+    }
+
+    function renderActiveChips() {
+      if (!chipsContainer) return;
+      const chips: Array<{ label: string; onRemove: () => void }> = [];
+
+      if (state.category !== 'all') {
+        const catBtn = document.querySelector(`[data-filter-category="${state.category}"] span span:last-child`);
+        chips.push({
+          label: catBtn?.textContent || state.category,
+          onRemove: () => setCategory('all'),
+        });
+      }
+
+      const gpuNames: Record<string, string> = { amd: 'AMD', nvidia: 'NVIDIA', intel: 'Intel' };
+      for (const g of state.gpus) {
+        chips.push({
+          label: gpuNames[g] || g,
+          onRemove: () => toggleGpu(g),
+        });
+      }
+
+      const vramNames: Record<string, string> = { low: '≤8GB Low', mid: '12GB Mid', high: '16GB+ High' };
+      for (const v of state.vrams) {
+        chips.push({
+          label: vramNames[v] || v,
+          onRemove: () => toggleVram(v),
+        });
+      }
+
+      if (state.lineage !== 'all') {
+        const lineageNames: Record<string, string> = {
+          roots: 'Roots Only',
+          forks: 'Forks Only',
+          deep: 'Nested L2+',
+        };
+        chips.push({
+          label: lineageNames[state.lineage] || state.lineage,
+          onRemove: () => setLineage('all'),
+        });
+      }
+
+      if (state.query) {
+        chips.push({
+          label: `"${state.query}"`,
+          onRemove: () => {
+            state.query = '';
+            if (searchInput) searchInput.value = '';
+            applyFilters();
+          },
+        });
+      }
+
+      chipsContainer.innerHTML = '';
+      for (const chip of chips) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'filter-chip';
+        btn.innerHTML = `<span>${chip.label}</span><span aria-hidden="true">×</span>`;
+        btn.setAttribute('aria-label', `Remove ${chip.label} filter`);
+        btn.addEventListener('click', chip.onRemove);
+        chipsContainer.appendChild(btn);
+      }
+
+      if (chips.length > 1) {
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'filter-chip filter-chip-clear';
+        clearBtn.textContent = 'Clear all';
+        clearBtn.addEventListener('click', resetAllFilters);
+        chipsContainer.appendChild(clearBtn);
+      }
+    }
+
+    function applySort() {
+      if (!familiesList) return;
+      const cards = Array.from(familiesList.querySelectorAll<HTMLElement>('.family-card'));
+      cards.sort((a, b) => {
+        if (state.sort === 'updated') {
+          return Number(b.dataset.sortUpdated || 0) - Number(a.dataset.sortUpdated || 0);
+        }
+        if (state.sort === 'forks') {
+          return Number(b.dataset.sortForks || 0) - Number(a.dataset.sortForks || 0);
+        }
+        if (state.sort === 'name') {
+          return (a.dataset.sortName || '').localeCompare(b.dataset.sortName || '');
+        }
+        return Number(b.dataset.sortStars || 0) - Number(a.dataset.sortStars || 0);
+      });
+      for (const card of cards) {
+        familiesList.appendChild(card);
+      }
+    }
+
+    function applyFilters() {
+      if (!familiesList) return;
+      const cards = Array.from(familiesList.querySelectorAll<HTMLElement>('.family-card'));
+      let matchedRepoCount = 0;
+      let visibleFamilyCount = 0;
+
+      for (const card of cards) {
+        const rows = Array.from(card.querySelectorAll<HTMLElement>('[data-repo-row]'));
+        const directMatches = new Set<string>();
+        const neededAncestors = new Set<string>();
+
+        for (const row of rows) {
+          const slug = row.dataset.slug || '';
+          if (rowMatchesDirect(row)) {
+            directMatches.add(slug);
+            const ancs = (row.dataset.ancestors || '').split(',').filter(Boolean);
+            for (const a of ancs) neededAncestors.add(a);
+          }
+        }
+
+        if (directMatches.size === 0) {
+          card.hidden = true;
+          continue;
+        }
+
+        card.hidden = false;
+        visibleFamilyCount++;
+        matchedRepoCount += directMatches.size;
+
+        let visibleBranches = 0;
+        for (const row of rows) {
+          const slug = row.dataset.slug || '';
+          const isDirect = directMatches.has(slug);
+          const isContext = !isDirect && neededAncestors.has(slug);
+          const visible = isDirect || isContext;
+
+          row.hidden = !visible;
+          const visualTarget = row.classList.contains('fork-row-wrap')
+            ? row.querySelector<HTMLElement>('.fork-row')
+            : row;
+          visualTarget?.classList.toggle('is-context-ancestor', isContext);
+
+          const ctxBadge = row.querySelector<HTMLElement>('[data-context-badge]');
+          if (ctxBadge) ctxBadge.hidden = !isContext;
+
+          if (visible && row.classList.contains('fork-row-wrap')) {
+            visibleBranches++;
+          }
+        }
+
+        const branchList = card.querySelector<HTMLElement>('.fork-branches');
+        if (branchList) {
+          branchList.hidden = visibleBranches === 0;
+        }
+      }
+
+      if (summaryText) {
+        summaryText.textContent = `Showing ${matchedRepoCount} ${matchedRepoCount === 1 ? 'repository' : 'repositories'} across ${visibleFamilyCount} fork ${visibleFamilyCount === 1 ? 'family' : 'families'}`;
+      }
+
+      if (emptyState) {
+        emptyState.hidden = matchedRepoCount > 0;
+      }
+
+      renderActiveChips();
+    }
+
+    function setCategory(cat: string) {
+      state.category = cat;
+      document.querySelectorAll<HTMLButtonElement>('[data-filter-category]').forEach((btn) => {
+        btn.setAttribute('aria-checked', String(btn.dataset.filterCategory === cat));
+      });
+      applyFilters();
+    }
+
+    function toggleGpu(gpu: string) {
+      if (state.gpus.has(gpu)) state.gpus.delete(gpu);
+      else state.gpus.add(gpu);
+      document.querySelectorAll<HTMLButtonElement>('[data-gpu]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(state.gpus.has(btn.dataset.gpu || '')));
+      });
+      applyFilters();
+    }
+
+    function toggleVram(tier: string) {
+      if (state.vrams.has(tier)) state.vrams.delete(tier);
+      else state.vrams.add(tier);
+      document.querySelectorAll<HTMLButtonElement>('[data-vram]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(state.vrams.has(btn.dataset.vram || '')));
+      });
+      applyFilters();
+    }
+
+    function setLineage(val: string) {
+      state.lineage = val;
+      document.querySelectorAll<HTMLButtonElement>('[data-filter-lineage]').forEach((btn) => {
+        btn.setAttribute('aria-checked', String(btn.dataset.filterLineage === val));
+      });
+      applyFilters();
+    }
+
+    function toggleStatus(st: string) {
+      if (state.statuses.has(st)) state.statuses.delete(st);
+      else state.statuses.add(st);
+      document.querySelectorAll<HTMLButtonElement>('[data-filter-status]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(state.statuses.has(btn.dataset.filterStatus || '')));
+      });
+      applyFilters();
+    }
+
+    function resetAllFilters() {
+      state.query = '';
+      if (searchInput) searchInput.value = '';
+      state.category = 'all';
+      state.gpus.clear();
+      state.vrams.clear();
+      state.lineage = 'all';
+      state.statuses = new Set(['active', 'experimental', 'archived']);
+
+      document.querySelectorAll<HTMLButtonElement>('[data-filter-category]').forEach((btn) => {
+        btn.setAttribute('aria-checked', String(btn.dataset.filterCategory === 'all'));
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-gpu]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', 'false');
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-vram]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', 'false');
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-filter-lineage]').forEach((btn) => {
+        btn.setAttribute('aria-checked', String(btn.dataset.filterLineage === 'all'));
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-filter-status]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(state.statuses.has(btn.dataset.filterStatus || '')));
+      });
+
+      applyFilters();
+    }
+
+    // Bind events
+    document.querySelectorAll<HTMLButtonElement>('[data-filter-category]').forEach((btn) => {
+      btn.addEventListener('click', () => setCategory(btn.dataset.filterCategory || 'all'));
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-gpu]').forEach((btn) => {
+      btn.addEventListener('click', () => toggleGpu(btn.dataset.gpu || ''));
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-vram]').forEach((btn) => {
+      btn.addEventListener('click', () => toggleVram(btn.dataset.vram || ''));
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-filter-lineage]').forEach((btn) => {
+      btn.addEventListener('click', () => setLineage(btn.dataset.filterLineage || 'all'));
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-filter-status]').forEach((btn) => {
+      btn.addEventListener('click', () => toggleStatus(btn.dataset.filterStatus || ''));
+    });
+
+    searchInput?.addEventListener('input', () => {
+      state.query = searchInput.value.trim();
+      applyFilters();
+    });
+
+    sortSelect?.addEventListener('change', () => {
+      state.sort = sortSelect.value;
+      applySort();
+    });
+
+    emptyResetBtn?.addEventListener('click', resetAllFilters);
+
+    // Logo Easter egg (lazy-loads image on click only -> 0 bytes transferred on normal visits)
+    const logoTrigger = document.getElementById('repoball-logo-trigger');
+    const easterDialog = document.getElementById('common-ball-dialog') as HTMLDialogElement | null;
+    const easterImg = document.getElementById('common-ball-img') as HTMLImageElement | null;
+    const closeEasterBtn = document.getElementById('close-easter-btn');
+
+    logoTrigger?.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!easterDialog) return;
+      if (easterImg && !easterImg.getAttribute('src') && easterImg.dataset.src) {
+        easterImg.src = easterImg.dataset.src;
+      }
+      if (!easterDialog.open) {
+        easterDialog.showModal();
+      }
+    });
+
+    closeEasterBtn?.addEventListener('click', () => easterDialog?.close());
+    easterDialog?.addEventListener('click', (e) => {
+      if (e.target === easterDialog) easterDialog.close();
+    });
+
+    applySort();
+    applyFilters();
+  </script>
+</BaseLayout>
