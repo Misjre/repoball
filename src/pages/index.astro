@@ -313,6 +313,7 @@ function formatForkPathShort(ancestors: string[]): string {
         <div class="stream-controls">
           <label for="sort-select" class="sr-only">Sort fork families</label>
           <select id="sort-select" class="sort-select">
+            <option value="mentions">Sort: Most Discussed</option>
             <option value="stars">Sort: Most Stars</option>
             <option value="updated">Sort: Recently Updated</option>
             <option value="forks">Sort: Most Forks</option>
@@ -341,11 +342,15 @@ function formatForkPathShort(ancestors: string[]): string {
           );
           const totalFamilyStars =
             root.repo.stars + branches.reduce((acc, b) => acc + b.node.repo.stars, 0);
+          const totalFamilyMentions =
+            (root.repo.mentionCount || 0) +
+            branches.reduce((acc, b) => acc + (b.node.repo.mentionCount || 0), 0);
 
           return (
             <article
               class="family-card"
               data-family-root={root.repo.slug.toLowerCase()}
+              data-sort-mentions={totalFamilyMentions}
               data-sort-stars={totalFamilyStars}
               data-sort-updated={latestFamilyPush}
               data-sort-forks={branches.length}
@@ -378,6 +383,9 @@ function formatForkPathShort(ancestors: string[]): string {
                     <span class="pill pill-category">
                       {CATEGORY_SHORT_LABELS[root.repo.category]}
                     </span>
+                    {root.repo.communityVerdict === 'caution' && (
+                      <span class="pill pill-status-broken">Caution</span>
+                    )}
                     <span class="pill pill-context" data-context-badge hidden>
                       upstream context
                     </span>
@@ -590,9 +598,15 @@ function formatForkPathShort(ancestors: string[]): string {
                               {vram.label}
                             </span>
 
-                            <span class="pill pill-api">
-                              {node.repo.graphicsApis.map((a) => API_LABELS[a]).join('/')}
-                            </span>
+                            {node.repo.graphicsApis.length > 0 && (
+                              <span class="pill pill-api">
+                                {node.repo.graphicsApis.map((a) => API_LABELS[a]).join('/')}
+                              </span>
+                            )}
+
+                            {node.repo.communityVerdict === 'caution' && (
+                              <span class="pill pill-status-broken">Caution</span>
+                            )}
 
                             <span class={`pill pill-status-${node.repo.status}`}>
                               {STATUS_LABELS[node.repo.status]}
@@ -740,7 +754,7 @@ function formatForkPathShort(ancestors: string[]): string {
       vrams: new Set<string>(),
       lineage: 'all',
       statuses: new Set<string>(['active', 'experimental', 'archived']),
-      sort: 'stars',
+      sort: 'mentions',
     };
 
     const searchInput = document.getElementById('repo-search') as HTMLInputElement | null;
@@ -909,6 +923,11 @@ function formatForkPathShort(ancestors: string[]): string {
       if (!familiesList) return;
       const cards = Array.from(familiesList.querySelectorAll<HTMLElement>('.family-card'));
       cards.sort((a, b) => {
+        if (state.sort === 'mentions') {
+          const diff = Number(b.dataset.sortMentions || 0) - Number(a.dataset.sortMentions || 0);
+          if (diff !== 0) return diff;
+          return Number(b.dataset.sortStars || 0) - Number(a.dataset.sortStars || 0);
+        }
         if (state.sort === 'updated') {
           return Number(b.dataset.sortUpdated || 0) - Number(a.dataset.sortUpdated || 0);
         }

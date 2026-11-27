@@ -83,15 +83,15 @@ export function normalizeRepoEntry(raw: Partial<RepoEntry>): RepoEntry | null {
     url: `https://github.com/${slug}`,
     category,
     description: (raw.description || '').trim() || 'No description provided yet.',
-    gpuVendors: gpuVendors.length > 0 ? gpuVendors : ['amd', 'nvidia'],
+    gpuVendors,
     gpuNote: raw.gpuNote?.trim() || undefined,
     vramTiers: vramTiers.length > 0 ? vramTiers : ['unknown'],
     vramMinGb:
       typeof raw.vramMinGb === 'number' && Number.isFinite(raw.vramMinGb)
         ? raw.vramMinGb
         : null,
-    graphicsApis: graphicsApis.length > 0 ? graphicsApis : ['vulkan'],
-    platforms: platforms.length > 0 ? platforms : ['windows'],
+    graphicsApis,
+    platforms,
     status,
     buildNotes: raw.buildNotes?.trim() || undefined,
     communityVerdict: validVerdicts.has(String(raw.communityVerdict))

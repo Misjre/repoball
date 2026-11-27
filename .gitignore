@@ -9,4 +9,8 @@ dist/
 .impeccable/mocks/
 .impeccable/surface-brief-draft.md
 data/.sync-etag-cache.json
+*chat.json
 *.log
+
+.vercel
+.env*

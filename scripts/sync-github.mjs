@@ -174,6 +174,10 @@ async function main() {
       );
       repo.forkedFrom = immediateParent;
       repo.ancestryChain = ancestryChain;
+    } else if (repo.forkedFrom) {
+      // Manual/rebased fork (not created via GitHub Fork button): preserve manual parent and walk upward
+      const { ancestryChain } = await resolveFullAncestry(repo.forkedFrom, etagCache);
+      repo.ancestryChain = [...ancestryChain, repo.forkedFrom];
     } else {
       repo.forkedFrom = null;
       repo.ancestryChain = [];
