@@ -1,7 +1,7 @@
 {
   "meta": {
     "demoMode": false,
-    "lastSyncedAt": "2026-12-24T22:07:09.845Z",
+    "lastSyncedAt": "2026-12-25T02:43:05.076Z",
     "syncCadenceMinutes": 30,
     "schemaVersion": 1,
     "sourceNote": "Curated from vetted + NVIDIA & AMD GTA VI Discord logs and synced live against GitHub fork graphs."
@@ -298,7 +298,7 @@
       "communityNotes": "Replies asked about testing and system RAM requirements; the cited discussion does not establish independent performance results.",
       "mentionCount": 7,
       "forkedFrom": null,
-      "stars": 494,
+      "stars": 493,
       "pushedAt": "2026-12-12T14:29:44Z",
       "synthetic": false,
       "forksCount": 64,
@@ -1342,11 +1342,11 @@
       "communityNotes": "A user shared the link on request and another asked whether it was required. The exchange did not confirm that it was necessary or test its claims.",
       "mentionCount": 2,
       "forkedFrom": null,
-      "stars": 3758,
-      "pushedAt": "2026-12-24T21:13:41Z",
+      "stars": 3769,
+      "pushedAt": "2026-12-25T01:03:12Z",
       "synthetic": false,
-      "forksCount": 336,
-      "openIssues": 51,
+      "forksCount": 337,
+      "openIssues": 47,
       "defaultBranch": "main",
       "language": "C#",
       "archivedOnGithub": false,
