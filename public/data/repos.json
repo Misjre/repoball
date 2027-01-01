@@ -1,7 +1,7 @@
 {
   "meta": {
     "demoMode": false,
-    "lastSyncedAt": "2026-12-31T22:29:24.215Z",
+    "lastSyncedAt": "2027-01-01T03:06:57.850Z",
     "syncCadenceMinutes": 30,
     "schemaVersion": 1,
     "sourceNote": "Curated from vetted + NVIDIA & AMD GTA VI Discord logs and synced live against GitHub fork graphs."
@@ -1342,11 +1342,11 @@
       "communityNotes": "A user shared the link on request and another asked whether it was required. The exchange did not confirm that it was necessary or test its claims.",
       "mentionCount": 2,
       "forkedFrom": null,
-      "stars": 4047,
-      "pushedAt": "2026-12-31T20:47:07Z",
+      "stars": 4059,
+      "pushedAt": "2027-01-01T03:05:03Z",
       "synthetic": false,
       "forksCount": 365,
-      "openIssues": 14,
+      "openIssues": 12,
       "defaultBranch": "main",
       "language": "C#",
       "archivedOnGithub": false,
